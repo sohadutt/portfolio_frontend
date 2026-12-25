@@ -2,7 +2,8 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { ArrowRight, ArrowUpRight, Layers3, Mail, Palette } from "lucide-react"
 import { BuilderHeader } from "@/components/BuilderHeader"
-import { THEME_MAP } from "@/helper/functions"
+import { PalettePicker } from "@/components/PalettePicker"
+import { savedPalette, usePalette } from "@/hooks/use-palette"
 
 const features = [
   [Layers3, "Portfolio versions", "Choose which projects and roles to include for each audience."],
@@ -12,18 +13,11 @@ const features = [
 
 export default function HomePage() {
   const signedIn = Boolean(localStorage.getItem("access_token"))
-  const themes = Object.values(THEME_MAP)
-  const [selected, setSelected] = useState(() => {
-    const saved = localStorage.getItem("theme")
-    return themes.includes(saved) ? saved : themes[0]
-  })
+  const [selected, setSelected] = useState(savedPalette)
+  usePalette(selected, true)
   useEffect(() => {
     document.title = "Portfolio Builder"
-    const root = document.documentElement
-    root.classList.remove(...Object.values(THEME_MAP))
-    root.classList.add(selected)
-    localStorage.setItem("theme", selected)
-  }, [selected])
+  }, [])
 
   return <div className="flex min-h-svh flex-col">
     <BuilderHeader>
@@ -49,12 +43,7 @@ export default function HomePage() {
           </Link>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3">
             <span className="text-sm font-medium capitalize">Theme: {selected.replace('theme-', '')}</span>
-            <div className="flex">
-              {themes.map(theme => <button key={theme} aria-label={`Use ${theme.slice(6)} theme`} aria-pressed={selected === theme}
-                onClick={() => setSelected(theme)} className="grid size-9 place-items-center rounded-full border border-transparent aria-pressed:border-foreground">
-                <span className={`${theme} size-5 rounded-full bg-primary`}/>
-              </button>)}
-            </div>
+            <PalettePicker value={selected} onChange={setSelected}/>
           </div>
         </section>
       </div>

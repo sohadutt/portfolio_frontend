@@ -2,7 +2,7 @@ import { SectionHeader } from './section-header'
 import { sectionCopy } from './sections'
 
 export function ExperienceSection({ data, activeHover, onRelationChange, isDefaultPortfolio }) {
-  const jobs = data.experience.results || data.experience
+  const jobs = data.experience
   const copy = sectionCopy(data, 'experience', isDefaultPortfolio)
   if (!jobs.length && !data.featuredModules.length) return null
   return <section id="experience">

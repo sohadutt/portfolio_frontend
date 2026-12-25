@@ -24,7 +24,8 @@ import { ComponentShowcase } from "@/components/portfolio/component-showcase"
 import { ContactSection } from "@/components/portfolio/contact-section"
 import { Footer } from "@/components/portfolio/footer" 
 import { THEME_MAP } from "@/helper/functions"
-import { useTheme } from "@/hooks/use-theme"
+import { ThemeContext, useTheme, useThemeState } from "@/hooks/use-theme"
+import { usePalette } from "@/hooks/use-palette"
 import { getPublicPortfolioKey, loadPublicPortfolio, selectPublicPortfolio } from "@/store/portfolioSlice"
 import { GoogleOAuthProvider } from '@react-oauth/google'
 
@@ -62,16 +63,6 @@ const ProtectedRoute = ({ children }) => {
   return children
 }
 
-const applyTheme = (themeMode) => {
-  if (themeMode === undefined || themeMode === null) return
-
-  const root = document.documentElement
-  const themeClass = THEME_MAP[themeMode] || "theme-ocean"
-
-  Object.values(THEME_MAP).forEach((theme) => root.classList.remove(theme))
-  root.classList.add(themeClass)
-}
-
 function GlobalFooter() {
   return (
     <footer className="border-t border-border/20 py-8 bg-background/50 backdrop-blur-md text-foreground z-50">
@@ -93,6 +84,7 @@ function GlobalFooter() {
 }
 
 function BaseLayout() {
+  usePalette()
   const { pathname } = useLocation()
   return (
     <div className="cinematic-ambient flex min-h-screen flex-col text-foreground">
@@ -103,7 +95,6 @@ function BaseLayout() {
         <Outlet />
       </main>
       <GlobalFooter />
-      <Toaster />
     </div>
   )
 }
@@ -112,10 +103,10 @@ function PortfolioShell({ data, isDefaultPortfolio = false }) {
   const { theme, toggleTheme } = useTheme()
   const [activeHover, setActiveHover] = useState(null)
   const owner = data.personalInfo?.name
+  usePalette(isDefaultPortfolio ? THEME_MAP[4] : THEME_MAP[data.themeMode] || THEME_MAP[0])
   useEffect(() => {
     document.title = owner ? `${owner} — Portfolio` : 'Portfolio'
-    applyTheme(data.themeMode ?? 0)
-  }, [owner, data.themeMode])
+  }, [owner])
 
   useEffect(() => {
     const target = document.getElementById(window.location.hash.slice(1))
@@ -136,7 +127,6 @@ function PortfolioShell({ data, isDefaultPortfolio = false }) {
         <ContactSection {...props} />
       </main>
       <Footer data={data} />
-      <Toaster position="bottom-right" theme={theme} />
     </div>
   )
 }
@@ -217,5 +207,11 @@ function ScrollReset() {
 }
 
 export default function App() {
-  return <AppRouter />
+  const appearance = useThemeState()
+  return (
+    <ThemeContext.Provider value={appearance}>
+      <AppRouter />
+      <Toaster position="bottom-right" theme={appearance.theme} />
+    </ThemeContext.Provider>
+  )
 }

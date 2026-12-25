@@ -1,4 +1,5 @@
 import { createElement, useCallback, useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import {
   FileText,
   Globe,
@@ -19,7 +20,6 @@ import { toast } from "sonner"
 import { 
   createNewPortfolio, 
   fetchDashboardPortfolios, 
-  fetchPortfolio, 
   fetchPortfolioAuthenticated, 
   updatePortfolio, 
   resolveIcon,
@@ -27,7 +27,7 @@ import {
 } from "@/helper/functions"
 import { initialFormState, templates } from "@/helper/dummy-portfolio" 
 import { LucideIconPicker } from "@/components/dashboard/LucideIconPicker"
-import { Badge } from "@/components/ui/badge"
+import { DashboardLoading, PageHeading } from "./PageHeading"
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -64,24 +64,24 @@ const extractList = (field) => {
 
 function EditorSection({ title, description, action, preview, children }) {
   return (
-    <div className="cinematic-panel-strong relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] border border-border/30 bg-card/10 shadow-xl shadow-background/40 mb-8 last:mb-0">
+    <div className="cinematic-panel-strong mb-6 last:mb-0">
       
-      <div className="relative z-10 border-b border-border/30 p-6 sm:p-8 bg-transparent">
+      <div className="border-b p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground">{title}</h2>
-            {description ? <p className="text-sm sm:text-base font-light text-muted-foreground">{description}</p> : null}
+            <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+            {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
           </div>
           {action && <div className="w-full sm:w-auto">{action}</div>}
         </div>
       </div>
       
-      <div className="relative z-10 p-6 sm:p-8">
+      <div className="p-6">
         {preview && (
-          <div className="mb-8 overflow-hidden rounded-[1.5rem] border border-border/40 bg-card/20 backdrop-blur-md shadow-sm">
-            <div className="flex items-center gap-2 border-b border-border/40 bg-card/40 px-4 py-3">
-              <Eye className="size-4 text-primary/70" />
-              <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Live Preview</p>
+          <div className="mb-6 overflow-hidden rounded-xl border bg-background">
+            <div className="flex items-center gap-2 border-b px-4 py-3">
+              <Eye className="size-4 text-primary" />
+              <p className="text-sm font-medium">Preview</p>
             </div>
             <div className="p-6 sm:p-8">
               {preview}
@@ -96,19 +96,18 @@ function EditorSection({ title, description, action, preview, children }) {
 
 function ItemFrame({ title, subtitle, iconName, onRemove, children }) {
   return (
-    <div className="cinematic-panel-hover group relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] border border-border/30 bg-card/20 p-5 sm:p-6 mb-5 last:mb-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-primary/40 hover:bg-card/30 hover:shadow-[0_0_30px_0_color-mix(in_oklch,var(--primary)_10%,transparent)]">
+    <div className="mb-5 min-w-0 rounded-xl border p-4 last:mb-0 sm:p-5">
       <div className="mb-5 flex items-start justify-between gap-4 border-b border-border/30 pb-4">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <div className="flex size-10 sm:size-12 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary transition-transform duration-500 group-hover:scale-110">
             {createElement(resolveIcon(iconName), { className: "size-4 sm:size-5" })}
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-1 truncate">Item Entry</p>
             <p className="text-sm sm:text-base font-medium text-foreground truncate tracking-tight">{title || "Untitled"}</p>
             {subtitle ? <p className="text-xs font-light text-muted-foreground truncate mt-0.5">{subtitle}</p> : null}
           </div>
         </div>
-        <Button type="button" variant="ghost" size="icon" className="shrink-0 rounded-full text-muted-foreground transition-colors hover:bg-destructive/20 hover:text-destructive" onClick={onRemove}>
+        <Button type="button" variant="ghost" aria-label={`Remove ${title || "item"}`} size="icon" className="shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" onClick={onRemove}>
           <Trash2 className="size-4 sm:size-4.5" />
         </Button>
       </div>
@@ -133,7 +132,9 @@ function IconField({ label, value, onChange }) {
 }
 
 export default function PortfolioEditor({ portfolioIndex = 1 }) {
+  const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState("")
   const [saving, setSaving] = useState(false)
   const [isNewPortfolio, setIsNewPortfolio] = useState(false)
   const [resumeFile, setResumeFile] = useState(null)
@@ -141,7 +142,8 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
 
   const loadPortfolioData = useCallback(() => {
     return fetchDashboardPortfolios().then(async portfolioListResponse => {
-      const existingPortfolio = (portfolioListResponse?.portfolios || []).find(
+      if (!Array.isArray(portfolioListResponse?.portfolios)) throw new Error("Couldn’t load your portfolio list.")
+      const existingPortfolio = portfolioListResponse.portfolios.find(
         (item) => Number(item.order_index) === Number(portfolioIndex)
       )
 
@@ -153,10 +155,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
 
       setIsNewPortfolio(false)
       
-      const fetchFn = fetchPortfolioAuthenticated || fetchPortfolio;
-      const response = await (fetchPortfolioAuthenticated ? fetchFn(portfolioIndex) : fetchFn(null, portfolioIndex))
-      
-      const apiData = response?.data || response
+      const apiData = await fetchPortfolioAuthenticated(portfolioIndex)
 
       if (apiData) {
         setFormData((current) => ({
@@ -235,7 +234,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
         }))
       }
     }).catch(error => {
-      toast.error(error.message || "Failed to load portfolio data.")
+      setLoadError(error.message || "Failed to load portfolio data.")
     }).finally(() => setLoading(false))
   }, [portfolioIndex])
 
@@ -310,6 +309,10 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
   }
 
   const handleSubmit = async () => {
+    if (!Number.isSafeInteger(formData.orderIndex) || formData.orderIndex < 1) {
+      toast.error("Use a whole number greater than zero for the display index.")
+      return
+    }
     setSaving(true)
     try {
       const payload = {
@@ -359,33 +362,33 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
         }),
       }
 
-      if (isNewPortfolio) {
-        const createdPortfolio = await createNewPortfolio(payload, portfolioIndex)
-        setFormData((current) => ({
-          ...current, ...createdPortfolio,
-          orderIndex: createdPortfolio?.orderIndex ?? current.orderIndex,
-          isEnabled: createdPortfolio?.isEnabled ?? current.isEnabled,
-        }))
-        setIsNewPortfolio(false)
-      } else {
-        const updatedPortfolio = await updatePortfolio(payload, portfolioIndex)
-        setFormData((current) => ({
-          ...current, ...updatedPortfolio,
-          orderIndex: updatedPortfolio?.orderIndex ?? current.orderIndex,
-          isEnabled: updatedPortfolio?.isEnabled ?? current.isEnabled,
-        }))
-      }
+      const save = isNewPortfolio ? createNewPortfolio : updatePortfolio
+      const saved = await save(payload, portfolioIndex)
+      const savedIndex = Number(saved.orderIndex ?? portfolioIndex)
+      setIsNewPortfolio(false)
+      setFormData(current => ({
+        ...current,
+        orderIndex: savedIndex,
+        isEnabled: saved.isEnabled ?? current.isEnabled,
+      }))
 
       if (resumeFile) {
         toast.loading("Uploading resume...", { id: "resume-upload" })
-        await uploadResumeFile(resumeFile, portfolioIndex)
-        toast.success("Resume uploaded securely!", { id: "resume-upload" })
-        setResumeFile(null)
-        setLoading(true)
-        await loadPortfolioData()
+        try {
+          await uploadResumeFile(resumeFile, savedIndex)
+          toast.success("Portfolio and resume saved.", { id: "resume-upload" })
+          setResumeFile(null)
+          if (savedIndex === portfolioIndex) {
+            setLoading(true)
+            await loadPortfolioData()
+          }
+        } catch {
+          toast.error("Portfolio saved. The resume upload failed. Please try again.", { id: "resume-upload" })
+        }
       } else {
         toast.success(isNewPortfolio ? "Portfolio created successfully" : "Portfolio updated successfully")
       }
+      if (savedIndex !== portfolioIndex) navigate(`/dashboard/portfolios/${savedIndex}/edit`, { replace: true })
 
     } catch (error) {
       toast.error(error.message || (isNewPortfolio ? "Failed to create portfolio" : "Failed to update portfolio"))
@@ -394,54 +397,30 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex h-[420px] items-center justify-center rounded-[2.5rem] border border-border/30 bg-card/20 backdrop-blur-md shadow-xl mx-4 sm:mx-0">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <div className="relative flex items-center justify-center">
-            <div className="absolute h-20 w-20 rounded-full bg-primary/20 blur-[30px]" />
-            <Loader2 className="relative size-8 animate-spin text-primary" />
-          </div>
-          <p className="text-sm text-muted-foreground">Loading portfolio…</p>
-        </div>
-      </div>
-    )
-  }
+  if (loadError) return (
+    <div className="cinematic-panel space-y-4 p-6" role="alert">
+      <h1 className="text-xl font-semibold">Couldn’t open the editor</h1>
+      <p className="text-muted-foreground">{loadError}</p>
+      <Button onClick={() => { setLoadError(""); setLoading(true); loadPortfolioData() }}>Try again</Button>
+    </div>
+  )
+
+  if (loading) return <DashboardLoading label="Loading portfolio…"/>
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-6 sm:gap-8 pb-24">
-      {/* Top Header Panel */}
-      <div className="cinematic-panel relative overflow-hidden rounded-[2.5rem] p-6 sm:p-8 shadow-xl">
-        <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between relative z-10">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <Badge variant="outline" className="rounded-full border-border/50 bg-card/40 px-3 py-1 text-[10px] font-medium tracking-wide sm:text-xs">Portfolio #{portfolioIndex}</Badge>
-              <Badge variant={formData.isEnabled ? "default" : "secondary"} className={`rounded-full px-3 py-1 text-[10px] font-medium tracking-wide sm:text-xs ${formData.isEnabled ? 'bg-primary text-primary-foreground shadow-[0_0_15px_rgba(var(--primary),0.3)]' : 'bg-card/40 text-muted-foreground'}`}>
-                {formData.isEnabled ? "Live" : "Hidden"}
-              </Badge>
-              {isNewPortfolio ? <Badge variant="secondary" className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[10px] text-primary sm:text-xs">New</Badge> : null}
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-foreground">Edit portfolio</h1>
-            <p className="text-sm font-light text-muted-foreground sm:text-base">
-              Save changes to update this portfolio.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-4">
-            <div className="flex flex-1 items-start sm:items-center gap-4 rounded-2xl border border-border/30 bg-card/20 px-4 py-3 backdrop-blur-sm transition-colors hover:border-primary/20">
-              <Switch aria-label="Public access" className="mt-1 sm:mt-0 shrink-0 data-[state=checked]:bg-primary" checked={formData.isEnabled} onCheckedChange={(checked) => setFormData((current) => ({ ...current, isEnabled: checked }))} />
-              <div>
-                <p className="text-sm font-medium tracking-wide">Public access</p>
-                <p className="text-xs font-light text-muted-foreground mt-0.5">Control whether this portfolio is visible.</p>
-              </div>
-            </div>
-            <Button onClick={handleSubmit} disabled={saving} size="lg" className="rounded-full h-14 sm:px-8 font-medium shadow-none transition-all duration-500 hover:scale-[1.02] hover:shadow-[0_0_20px_0_color-mix(in_oklch,var(--primary)_40%,transparent)]">
-              {saving ? <Loader2 className="mr-2 size-5 animate-spin" /> : <Save className="mr-2 size-5" />}
-              {saving ? "Saving..." : "Save changes"}
-            </Button>
-          </div>
+      <PageHeading title={isNewPortfolio ? "New portfolio" : "Edit portfolio"} description={`Portfolio #${portfolioIndex} · ${formData.isEnabled ? "Visible when sharing is on" : "Hidden"}`}>
+        <div className="flex flex-wrap items-center gap-4">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <Switch checked={formData.isEnabled} onCheckedChange={isEnabled => setFormData(current => ({ ...current, isEnabled }))}/>
+            Public access
+          </label>
+          <Button onClick={handleSubmit} disabled={saving}>
+            {saving ? <Loader2 className="animate-spin"/> : <Save/>}
+            {saving ? "Saving…" : "Save changes"}
+          </Button>
         </div>
-      </div>
+      </PageHeading>
 
       <Tabs defaultValue="identity" className="flex w-full flex-col gap-6">
         <div className="sticky top-[114px] z-30 w-full">
@@ -473,7 +452,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
         <TabsContent value="identity" className="mt-2 outline-none">
           <EditorSection 
             title="Personal information" 
-            description="Primary identity and profile metadata displayed throughout the portfolio."
+            description="Your name, role, links, and resume."
             preview={
               <div className="flex flex-col items-center text-center space-y-3">
                 <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-foreground">{formData.personalInfo.name || "Your Name"}</h2>
@@ -928,12 +907,13 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
                     className={inputClass}
                     type="number"
                     min={1}
+                    disabled={isNewPortfolio || saving}
                     value={formData.orderIndex}
                     onChange={(e) => setFormData((current) => ({ ...current, orderIndex: Number(e.target.value) || 1 }))}
                   />
                 </Field>
                 <p className="mt-4 text-xs font-light leading-relaxed text-muted-foreground">
-                  Use the portfolio index to control multi-portfolio ordering on the backend. Lower numbers appear first.
+                  {isNewPortfolio ? "Save this portfolio before changing its position." : "Changing this number also changes the portfolio’s public link."}
                 </p>
               </div>
             </div>

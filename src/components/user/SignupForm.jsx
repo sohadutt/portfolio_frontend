@@ -78,13 +78,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
       setOtpOpen(true)
       toast.success("Check your email for a verification code.");
     } catch (err) {
-      if (err.status === 400) {
-        setOtpValue("")
-        setOtpOpen(true)
-        toast.info("Pending verification. Check your secure inbox.");
-      } else {
-        toast.error(err.message || "Initialization failed.");
-      }
+      toast.error(err.message || "Couldn’t create your account.");
     } finally {
       setLoading(false)
     }
@@ -113,7 +107,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
       await requestOTP(formData.email)
       toast.success("New code sent.");
     } catch (err) {
-      toast.error(err.message || "Transmission failed.");
+      toast.error(err.message || "Couldn’t send the code.");
     } finally {
       setResendLoading(false)
     }
@@ -131,6 +125,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
             </Label>
             <Input
               id="signup-email"
+              autoComplete="email"
               name="email"
               type="email"
               placeholder="hello@example.com"
@@ -147,6 +142,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
             </Label>
             <Input
               id="signup-password"
+              autoComplete="new-password"
               name="password"
               type="password"
               placeholder="••••••••"

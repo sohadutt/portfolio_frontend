@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { 
-    Briefcase, Star, Zap, Search, Play, Filter,
+    Briefcase, Star, Search, Play, Filter,
     ExternalLink, Loader2, X, MapPin, Building2, Calendar, 
     LayoutTemplate, GraduationCap, Globe // <-- Globe imported here
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Input } from '@/components/ui/input';
+import { DashboardLoading, PageHeading } from './PageHeading';
 import { 
     fetchJobbyCredits, 
     fetchAllJobs, 
@@ -270,7 +272,7 @@ const Jobby = () => {
                             href={jobData.url} 
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-8 text-sm font-medium tracking-wide text-primary-foreground shadow-[0_0_20px_rgba(var(--primary),0.3)] transition-all hover:scale-[1.02] hover:bg-primary/90"
+                            className="ink-button"
                         >
                             Open on {jobData.platform_name} <ExternalLink className="size-4" />
                         </a>
@@ -280,43 +282,26 @@ const Jobby = () => {
         );
     };
 
-    if (loading && !isPremium) {
-        return (
-            <div className="flex h-[60vh] w-full flex-col items-center justify-center gap-6 text-center">
-                <div className="relative flex items-center justify-center">
-                    <div className="absolute h-24 w-24 rounded-full bg-primary/20 blur-[40px]" />
-                    <Loader2 className="relative size-10 animate-spin text-primary" />
-                </div>
-                <p className="text-xs font-bold uppercase tracking-[0.25em] text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
-                    Loading jobs
-                </p>
-            </div>
-        );
-    }
+    if (loading && !isPremium) return <DashboardLoading label="Loading jobs…"/>;
 
     // --- NON-PREMIUM ADVERTISEMENT VIEW ---
     if (!isPremium) {
         return (
             <section className="space-y-6">
-                        <div className="space-y-4">
-                            <h2 className="text-3xl font-semibold tracking-tight">Job matches</h2>
-                            <p className="text-muted-foreground">
-                                Job matching is available on the Premium plan.
-                            </p>
-                        </div>
-                        <div className="mb-8 mt-4 grid w-full grid-cols-1 gap-6 text-left sm:grid-cols-3 sm:gap-8">
+                        <PageHeading title="Jobs" description="Job matching is available on the Premium plan."/>
+                        <div className="grid gap-5 lg:grid-cols-3">
                             <div className="cinematic-panel rounded-2xl p-6">
                                 <Briefcase className="mb-4 size-6 text-primary" />
                                 <h3 className="text-lg font-medium tracking-tight text-foreground">Job listings</h3>
                                 <p className="mt-2 text-sm text-muted-foreground">Find openings from company careers pages.</p>
                             </div>
                             <div className="cinematic-panel rounded-2xl p-6">
-                                <Star className="mb-4 size-6 text-amber-500" />
+                                <Star className="mb-4 size-6 text-primary" />
                                 <h3 className="text-lg font-medium tracking-tight text-foreground">Match scores</h3>
                                 <p className="mt-2 text-sm text-muted-foreground">See how closely your portfolio matches each role.</p>
                             </div>
                             <div className="cinematic-panel rounded-2xl p-6">
-                                <Search className="mb-4 size-6 text-emerald-500" />
+                                <Search className="mb-4 size-6 text-primary" />
                                 <h3 className="text-lg font-medium tracking-tight text-foreground">Skills</h3>
                                 <p className="mt-2 text-sm text-muted-foreground">Compare your skills with job requirements.</p>
                             </div>
@@ -327,23 +312,14 @@ const Jobby = () => {
 
     // --- PREMIUM VIEW ---
     return (
-        <div className="mx-auto max-w-7xl space-y-8">
+        <div className="space-y-6">
             {renderJobModal()}
             
             {/* Header Section */}
-            <div className="cinematic-panel flex flex-col justify-between gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center sm:p-8">
-                <div className="flex items-center gap-5">
-                    <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary shadow-[0_0_15px_rgba(var(--primary),0.2)]">
-                        <Zap className="size-6" />
-                    </div>
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Jobs</h1>
-                        <p className="mt-1 text-sm text-muted-foreground">Browse openings and compare them with your portfolio.</p>
-                    </div>
-                </div>
+            <PageHeading title="Jobs" description="Browse openings and compare them with your portfolio.">
                 
                 <div className="flex flex-wrap items-center gap-4">
-                    <div className="inline-flex items-center rounded-full border border-border/40 bg-card/40 px-5 py-2.5 text-xs font-medium uppercase tracking-widest text-muted-foreground backdrop-blur-md">
+                    <div className="text-sm text-muted-foreground">
                         Credits: <span className="ml-2 font-bold text-primary">{credits}</span>
                     </div>
                     
@@ -356,16 +332,17 @@ const Jobby = () => {
                         {isStarting ? "Searching…" : "Find jobs"}
                     </button>
                 </div>
-            </div>
+            </PageHeading>
 
             {/* Controls & Filters */}
-            <div className="cinematic-panel flex flex-col items-center justify-between gap-5 rounded-3xl p-3 sm:flex-row sm:p-4">
+            <div className="cinematic-panel flex flex-wrap items-center justify-between gap-4 p-4">
                 <div className="flex w-full rounded-2xl border border-border/40 bg-card/30 p-1 sm:w-auto">
                     <button 
                         onClick={() => { setActiveTab('matched'); setPagination({ ...pagination, page: 1 }); }}
-                        className={`flex-1 rounded-xl px-6 py-2.5 text-sm font-medium transition-all duration-300 sm:flex-none ${
+                        aria-pressed={activeTab === 'matched'}
+                        className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors sm:flex-none ${
                             activeTab === 'matched' 
-                            ? 'bg-primary text-primary-foreground shadow-sm' 
+                            ? 'bg-accent text-primary'
                             : 'text-muted-foreground hover:bg-card/50 hover:text-foreground'
                         }`}
                     >
@@ -373,9 +350,10 @@ const Jobby = () => {
                     </button>
                     <button 
                         onClick={() => { setActiveTab('all'); setPagination({ ...pagination, page: 1 }); }}
-                        className={`flex-1 rounded-xl px-6 py-2.5 text-sm font-medium transition-all duration-300 sm:flex-none ${
+                        aria-pressed={activeTab === 'all'}
+                        className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors sm:flex-none ${
                             activeTab === 'all' 
-                            ? 'bg-primary text-primary-foreground shadow-sm' 
+                            ? 'bg-accent text-primary'
                             : 'text-muted-foreground hover:bg-card/50 hover:text-foreground'
                         }`}
                     >
@@ -384,27 +362,28 @@ const Jobby = () => {
                 </div>
 
                 <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
-                    <div className="relative flex-1 sm:flex-none">
+                    <div className="relative w-full sm:w-44">
                         <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                        <input 
+                        <Input aria-label="Filter by company"
                             type="text" 
                             placeholder="Filter company..." 
                             value={companyFilter}
                             onChange={(e) => setCompanyFilter(e.target.value)}
-                            className="w-full rounded-xl border border-border/40 bg-card/40 py-2.5 pl-10 pr-4 text-sm font-light text-foreground outline-none transition-all duration-300 placeholder:text-muted-foreground focus:border-primary/50 focus:bg-card/60 focus:ring-1 focus:ring-primary/50 sm:w-48"
+                            className="h-10 pl-10"
                         />
                     </div>
-                    <input 
+                    <Input aria-label="Site name"
                         type="text" 
                         placeholder="Site Name (e.g. deloitte)" 
                         value={siteName}
                         onChange={(e) => { setSiteName(e.target.value); setPagination(prev => ({ ...prev, page: 1 })) }}
-                        className="w-full flex-1 rounded-xl border border-border/40 bg-card/40 px-4 py-2.5 text-sm font-light text-foreground outline-none transition-all duration-300 placeholder:text-muted-foreground focus:border-primary/50 focus:bg-card/60 focus:ring-1 focus:ring-primary/50 sm:w-48 sm:flex-none"
+                        className="h-10 sm:w-48"
                     />
                     {activeTab === 'matched' && (
                         <div className="flex items-center gap-2 rounded-xl border border-border/40 bg-card/40 px-3 py-1.5 transition-all focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/50">
-                            <span className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Min Score</span>
+                            <span className="text-sm text-muted-foreground">Min. score</span>
                             <input 
+                                aria-label="Minimum score"
                                 type="number" 
                                 min="0" max="100" 
                                 value={minScore}

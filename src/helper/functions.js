@@ -47,7 +47,9 @@ const clearAuthSession = () => {
 
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('access_token');
-    if (token && !config.skipAuth) {
+    if (config.skipAuth) {
+        delete config.headers.Authorization;
+    } else if (token) {
         config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
@@ -90,6 +92,10 @@ const extractError = (error) => {
     if (error.response?.data) {
         const data = error.response.data;
         if (data.detail) return data.detail;
+        if (data.errors && typeof data.errors === 'object') {
+            const message = Object.values(data.errors).flat().find(item => typeof item === 'string');
+            if (message) return message;
+        }
         if (data.message) return data.message;
         if (data.error) return data.error;
         
@@ -127,7 +133,7 @@ const normalizePortfolioDocument = (payload = {}) => {
     return {
         ...raw,
         ...document,
-        orderIndex: document.orderIndex ?? document.order_index ?? document.new_order_index,
+        orderIndex: document.newOrderIndex ?? document.orderIndex,
         isEnabled: document.isEnabled ?? document.is_enabled,
         themeMode: document.themeMode ?? document.theme_mode,
         personalInfo: document.personalInfo || {},
@@ -146,12 +152,12 @@ const normalizePortfolioDocument = (payload = {}) => {
         navigationLinks: ensureArray(document.navigationLinks),
         heroMetrics: ensureArray(document.heroMetrics),
         skillGroups: ensureArray(document.skillGroups),
-        projects: Array.isArray(document.projects) || Array.isArray(document?.projects?.results)
-            ? document.projects
-            : [],
-        experience: Array.isArray(document.experience) || Array.isArray(document?.experience?.results)
-            ? document.experience
-            : [],
+        projects: ensureArray(document.projects),
+        experience: ensureArray(document.experience).map(job => ({
+            ...job,
+            highlights: typeof job.highlights === 'string' ? [job.highlights] : ensureArray(job.highlights),
+            relatedComponents: ensureArray(job.relatedComponents || job.related_components),
+        })),
         showcaseCategories: ensureArray(document.showcaseCategories).map((item) => ({
             ...item,
             icon: item?.icon || item?.iconName || item?.icon_name || "Component",
@@ -183,14 +189,9 @@ export const getRequest = async (url, params = {}, config = {}) => {
     }
 };
 
-export const postRequest = async (url, data, isMultipart = false) => {
+export const postRequest = async (url, data, options = {}) => {
     try {
-        const config = {
-            headers: isMultipart ? {} : { 'Content-Type': 'application/json' }
-        };
-        if (isMultipart) {
-            config.transformRequest = [(data) => data];
-        }
+        const config = data instanceof FormData ? { ...options, headers: { 'Content-Type': undefined } } : options;
         const response = await api.post(url, data, config);
         return response.data;
     } catch (error) {
@@ -200,12 +201,7 @@ export const postRequest = async (url, data, isMultipart = false) => {
 
 export const patchRequest = async (url, data, isMultipart = false) => {
     try {
-        const config = {
-            headers: isMultipart ? {} : { 'Content-Type': 'application/json' }
-        };
-        if (isMultipart) {
-            config.transformRequest = [(data) => data];
-        }
+        const config = isMultipart ? { headers: { 'Content-Type': undefined } } : {};
         const response = await api.patch(url, data, config);
         return response.data;
     } catch (error) {
@@ -215,21 +211,7 @@ export const patchRequest = async (url, data, isMultipart = false) => {
 
 export const initializeCSRF = async () => getRequest(URLS.CSRF);
 
-export const registerUser = async (data) => {
-    try {
-        return await postRequest(URLS.REGISTER, data);
-    } catch (error) {
-        if (error.status === 400 && data.email) {
-            await requestOTP(data.email);
-            return {
-                requiresVerification: true,
-                email: data.email,
-                message: error.message || "Proceeding to verification."
-            };
-        }
-        throw error;
-    }
-};
+export const registerUser = (data) => postRequest(URLS.REGISTER, data);
 
 export const requestOTP = async (email) => postRequest(URLS.REQUEST_OTP, { email });
 
@@ -264,8 +246,10 @@ const persistAuthSession = (responseData) => {
     return responseData;
 };
 
-export const loginUser = async (credentials) => {
-    const data = await postRequest(URLS.LOGIN, credentials);
+export const loginUser = async ({ username, password }) => {
+    const data = await postRequest(URLS.LOGIN, { username, password }, { skipAuth: true, skipAuthRedirect: true });
+    const payload = extractAuthPayload(data);
+    if (!payload.access && !payload.tokens?.access) throw new Error("Login did not return a session. Please try again.");
     return persistAuthSession(data);
 };
 
@@ -319,9 +303,7 @@ export const uploadResumeFile = async (file, index = 1) => {
     const formData = new FormData();
     formData.append('resume', file);
     
-    // Passing true as the third parameter tells postRequest to skip the JSON 'Content-Type'
-    // allowing Axios to let the browser automatically set 'multipart/form-data'
-    const response = await postRequest(URLS.PORTFOLIO_UPLOAD_RESUME(index), formData, true);
+    const response = await postRequest(URLS.PORTFOLIO_UPLOAD_RESUME(index), formData);
     return unwrapResponseData(response);
 };
 
@@ -329,8 +311,10 @@ export const fetchPortfolio = (token = null, index = 1) => {
     const url = token ? URLS.PORTFOLIO_SHARED(token, index) : URLS.PORTFOLIO_DEFAULT(index);
     return getRequest(url, {}, { skipAuth: true, skipAuthRedirect: true, timeout: 60000 }).then(payload => {
         const doc = normalizePortfolioDocument(payload);
-        if (!doc.personalInfo.name && !doc.heroContent.title && !ensureArray(doc.projects).length &&
-            !ensureArray(doc.experience).length && !doc.aboutContent.description && !doc.contactMethods.length &&
+        if (doc.isEnabled === false) return doc;
+        if (doc.orderIndex != null && Number(doc.orderIndex) !== Number(index)) throw new Error('Portfolio unavailable');
+        if (!doc.personalInfo.name && !doc.personalInfo.email && !doc.heroContent.title && !doc.projects.length &&
+            !doc.experience.length && !doc.aboutContent.description && !doc.contactMethods.length &&
             !doc.skillGroups.length && !doc.showcaseCategories.length) throw new Error('Portfolio unavailable');
         return doc;
     });

@@ -1,21 +1,14 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Menu, Moon, Sun } from 'lucide-react'
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetClose } from '@/components/ui/sheet'
-import { hasAbout } from './sections'
+import { hasDestination } from './sections'
 
 export function NavBar({ data, theme, onToggleTheme, isDefaultPortfolio }) {
   const [active, setActive] = useState('')
   const info = data.personalInfo
   const resume = data.resumeUrl || info.resumeUrl || info.resume_url
   const picture = data.profilePicture || info.profilePicture || info.profile_picture
-  const sections = {
-    '#about': hasAbout(data),
-    '#projects': isDefaultPortfolio || (data.projects.results || data.projects).length,
-    '#experience': (data.experience.results || data.experience).length || data.featuredModules.length,
-    '#components': data.showcaseCategories.length,
-  }
-  const links = data.navigationLinks.filter(link => link?.href && link.label &&
-    (!Object.hasOwn(sections, link.href) || sections[link.href]))
+  const links = data.navigationLinks.filter(link => link?.label && hasDestination(link.href, data, isDefaultPortfolio))
   const compact = links.length > 6 || links.reduce((n, link) => n + link.label.length, 0) > 52
   useEffect(() => {
     const nodes = [...document.querySelectorAll('.folio main > section[id]')]

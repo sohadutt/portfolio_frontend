@@ -1,7 +1,7 @@
 import { useState, useRef } from "react"
 import { 
   Sidebar, SidebarContent, SidebarFooter, SidebarHeader, 
-  SidebarGroup, SidebarGroupLabel, SidebarGroupContent 
+  SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarTrigger
 } from "@/components/ui/sidebar"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -10,16 +10,7 @@ import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Avatar, AvatarImage, AvatarFallback, AvatarBadge } from "@/components/ui/avatar"
 import { Switch } from "@/components/ui/switch"
-import { 
-  Field, FieldContent, FieldDescription, FieldLabel 
-} from "@/components/ui/field"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { PalettePicker } from "@/components/PalettePicker"
 import { toast } from "sonner"
 
 import { updateUserProfile, logoutUser, toggleShareStatus, TIER_MAP, THEME_MAP } from "@/helper/functions" 
@@ -28,11 +19,11 @@ import { Save, User, Check, Camera, Copy, LogOut, Loader2 } from "lucide-react"
 import { ReactCrop, centerCrop, makeAspectCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 
-// Shared Cinematic Input Style
-const sidebarInputClass = "h-10 rounded-xl border-border/40 bg-background/40 px-3 text-sm font-light backdrop-blur-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:border-primary/50 focus-visible:ring-1 focus-visible:ring-primary/30 shadow-none"
+const sidebarInputClass = "h-10 px-3 text-sm"
 
-export function SideProfile({ profileData, onSaved }) {
+export function SideProfile({ profileData, onSaved, onPreview }) {
   const [formData, setFormData] = useState(profileData || {})
+  const palette = THEME_MAP[formData.theme_mode] || THEME_MAP[0]
   const [loading, setLoading] = useState(false)
   
   const fileInputRef = useRef(null)
@@ -85,8 +76,12 @@ export function SideProfile({ profileData, onSaved }) {
   const copyShareLink = async () => {
     if (!formData?.share_token) return
     const link = `${window.location.origin}/portfolio/${formData.share_token}`
-    await navigator.clipboard.writeText(link)
-    toast.success("Link copied")
+    try {
+      await navigator.clipboard.writeText(link)
+      toast.success("Link copied")
+    } catch {
+      toast.error("Couldn’t copy the link. Check your clipboard permissions.")
+    }
   }
 
   const handleFileSelect = async (e) => {
@@ -182,7 +177,8 @@ export function SideProfile({ profileData, onSaved }) {
         profile_picture: updatedProfile?.profile_picture ?? prev.profile_picture,
         theme_mode: updatedProfile?.theme_mode ?? prev.theme_mode,
       }))
-      onSaved?.({ ...formData, ...updatedProfile })
+      onSaved?.({ ...formData, ...updatedProfile, theme_mode: updatedProfile.theme_mode ?? themeModeInt })
+      onPreview?.(null)
       toast.success("Profile saved")
       setNewImageFile(null) 
     } catch (error) {
@@ -205,10 +201,10 @@ export function SideProfile({ profileData, onSaved }) {
   return (
     <>
       <Sidebar collapsible="offcanvas" className="border-r bg-background">
-        <SidebarHeader className="border-b border-border/20 p-5">
-          <div className="flex items-center gap-4">
-            <div 
-              className="group relative flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-border/40 bg-card/40 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-primary/40 focus-within:outline-none" 
+        <SidebarHeader className="border-b p-5">
+          <div className="flex items-center gap-3">
+            <button type="button" aria-label="Change profile photo"
+              className="group relative flex size-11 shrink-0 items-center justify-center rounded-xl border hover:border-primary"
               onClick={() => fileInputRef.current?.click()}
             >
               <Avatar className="h-full w-full rounded-[inherit] transition-opacity group-hover:opacity-40">
@@ -222,9 +218,10 @@ export function SideProfile({ profileData, onSaved }) {
                   </AvatarBadge>
                 )}
               </Avatar>
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-all duration-500 group-hover:opacity-100">
+              <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
                 <Camera className="h-5 w-5 text-primary" />
-              </div>
+              </span>
+            </button>
               <input
                 type="file"
                 accept="image/*,.heic,.heif"
@@ -232,72 +229,58 @@ export function SideProfile({ profileData, onSaved }) {
                 className="hidden"
                 onChange={handleFileSelect}
               />
-            </div>
-
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex items-center gap-2">
                 <span className="truncate text-base font-medium tracking-tight text-foreground">
                   {formData?.username || "Guest"}
                 </span>
                 <Badge variant="secondary" className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0 text-[9px] font-bold uppercase tracking-[0.1em] text-primary">
-                  {TIER_MAP?.[formData?.tier] || "Premium"}
+                  {TIER_MAP?.[formData?.tier] || "Free"}
                 </Badge>
               </div>
               <span className="truncate text-xs font-light tracking-wide text-muted-foreground">
                 {formData?.email}
               </span>
             </div>
+            <SidebarTrigger className="md:hidden" aria-label="Close profile"/>
           </div>
         </SidebarHeader>
 
-        <SidebarContent className="gap-0 py-2">
+        <SidebarContent className="gap-0 divide-y px-5">
           <SidebarGroup>
-            <SidebarGroupLabel className="px-4 text-sm font-semibold">Profile</SidebarGroupLabel>
-            <SidebarGroupContent className="space-y-4 p-4">
+            <SidebarGroupLabel className="px-0 text-sm font-semibold text-foreground">Profile</SidebarGroupLabel>
+            <SidebarGroupContent className="mt-2 space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="first_name" className="text-xs font-medium tracking-wide text-muted-foreground">First Name</Label>
+                <Label htmlFor="first_name" className="text-sm text-muted-foreground">First name</Label>
                 <Input id="first_name" name="first_name" className={sidebarInputClass} value={formData?.first_name || ""} onChange={handleChange} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="last_name" className="text-xs font-medium tracking-wide text-muted-foreground">Last Name</Label>
+                <Label htmlFor="last_name" className="text-sm text-muted-foreground">Last name</Label>
                 <Input id="last_name" name="last_name" className={sidebarInputClass} value={formData?.last_name || ""} onChange={handleChange} />
               </div>
             </SidebarGroupContent>
           </SidebarGroup>
 
           <SidebarGroup>
-            <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-primary/80">Preferences</SidebarGroupLabel>
-            <SidebarGroupContent className="p-4">             
-              <div className="space-y-1.5">
-                <Label htmlFor="theme_mode" className="text-xs font-medium tracking-wide text-muted-foreground">Visual Theme</Label>
-                <Select 
-                  value={String(formData?.theme_mode ?? "0")} 
-                  onValueChange={(val) => setFormData(prev => ({ ...prev, theme_mode: val }))}
-                >
-                  <SelectTrigger id="theme_mode" className="h-10 rounded-xl border-border/40 bg-background/40 font-light backdrop-blur-sm transition-all focus:border-primary/50 focus:ring-0">
-                    <SelectValue placeholder="Select variant" />
-                  </SelectTrigger>
-                  <SelectContent className="border-border/30 bg-background/80 backdrop-blur-2xl">
-                    {Object.entries(THEME_MAP).map(([key, val]) => (
-                      <SelectItem key={key} value={key} className="text-sm font-light">
-                        {val.replace("theme-", "").charAt(0).toUpperCase() + val.replace("theme-", "").slice(1)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+            <SidebarGroupLabel className="justify-between px-0 text-sm font-semibold text-foreground">
+              Color theme <span className="font-normal capitalize text-muted-foreground">{palette.slice(6)}</span>
+            </SidebarGroupLabel>
+            <SidebarGroupContent className="mt-2">
+              <PalettePicker value={palette} disabled={loading} onChange={(next, mode) => {
+                setFormData(prev => ({ ...prev, theme_mode: mode }))
+                onPreview?.(next === THEME_MAP[profileData.theme_mode] ? null : next)
+              }}/>
+              {palette !== THEME_MAP[profileData.theme_mode ?? 0] &&
+                <p className="mt-2 text-xs text-muted-foreground">Preview only. Save to apply this theme.</p>}
             </SidebarGroupContent>
           </SidebarGroup>
 
           <SidebarGroup>
-            <SidebarGroupLabel className="px-4 text-sm font-semibold">Sharing</SidebarGroupLabel>
-            <SidebarGroupContent className="p-4">  
-              <div className="group relative flex items-center justify-between gap-4 rounded-2xl border border-border/30 bg-card/20 p-4 transition-all duration-500 hover:border-primary/30">
+            <SidebarGroupLabel className="px-0 text-sm font-semibold text-foreground">Sharing</SidebarGroupLabel>
+            <SidebarGroupContent className="mt-2">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <p className="text-sm font-medium tracking-tight text-foreground">Visibility</p>
-                  <p className="text-[11px] font-light text-muted-foreground">
-                    {formData?.enable_share_token ? "Public" : "Private"}
-                  </p>
+                  <Label htmlFor="sidebar-share-toggle" className="text-sm text-muted-foreground">Public link</Label>
                 </div>
                 <div className="flex items-center gap-3">
                   {formData?.enable_share_token && formData?.share_token && (
@@ -325,10 +308,10 @@ export function SideProfile({ profileData, onSaved }) {
           </SidebarGroup>
         </SidebarContent>
 
-        <SidebarFooter className="border-t border-border/20 p-5 space-y-3">
+        <SidebarFooter className="border-t p-4">
           {isDirty && (
             <Button 
-              className="h-11 w-full rounded-xl font-medium shadow-[0_0_20px_rgba(var(--primary),0.2)] transition-all duration-500 hover:scale-[1.02]" 
+              className="h-11 w-full"
               onClick={handleSave}
               disabled={loading}
             >

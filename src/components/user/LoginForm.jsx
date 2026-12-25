@@ -30,31 +30,32 @@ export default function LoginForm({ redirectTo = "/dashboard", onRequireVerifica
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
-  const [formData, setFormData] = useState({ identifier: "", password: "" })
+  const [formData, setFormData] = useState({ username: "", password: "" })
+  const [errorMessage, setErrorMessage] = useState("")
 
   const handleChange = (e) => {
+    setErrorMessage("")
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    const identifier = formData.identifier.trim()
-    const field = identifier.includes("@") ? "email" : "username"
-    if (!identifier) return toast.error("Enter your username or email.")
+    const username = formData.username.trim()
+    if (!username) return setErrorMessage("Enter your username.")
+    setErrorMessage("")
     setLoading(true)
 
     try {
-      await loginUser({ [field]: identifier, password: formData.password })
+      await loginUser({ username, password: formData.password })
       navigate(redirectTo, { replace: true })
     } catch (error) {
-      if (error.status === 403 || (error.message && (error.message.toLowerCase().includes("verify") || error.message.toLowerCase().includes("inactive")))) {
-        const email = field === "email" ? identifier : error.details?.email
-        if (typeof email === "string" && email.includes("@")) onRequireVerification?.(email)
-        else toast.warning("Log in with your email address to verify your account.")
+      if (/verif|inactive/i.test(error.message) && onRequireVerification) {
+        const email = error.details?.email ?? error.details?.data?.email
+        onRequireVerification(typeof email === "string" && email.includes("@") ? email : "")
       } else if (error.status === 401 || error.status === 400) {
-        toast.error("Check your username or email and password.")
+        setErrorMessage("Check your username and password.")
       } else {
-        toast.error(error.message || "Couldn’t log in. Please try again.")
+        setErrorMessage(error.message || "Couldn’t log in. Please try again.")
       }
     } finally {
       setLoading(false)
@@ -86,18 +87,18 @@ export default function LoginForm({ redirectTo = "/dashboard", onRequireVerifica
       {/* --- CINEMATIC FORM --- */}
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-2.5">
-          <Label htmlFor="login-identifier" className="text-sm font-medium tracking-wide text-foreground/90 ml-1">
-            Username or email
+          <Label htmlFor="login-username" className="text-sm font-medium tracking-wide text-foreground/90 ml-1">
+            Username
           </Label>
           <Input 
-            id="login-identifier"
-            name="identifier"
+            id="login-username"
+            name="username"
             type="text"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
             required 
-            value={formData.identifier}
+            value={formData.username}
             onChange={handleChange}
             className="h-12 rounded-xl border-border/40 bg-card/30 font-light backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:border-primary/50 focus-visible:ring-1 focus-visible:ring-primary/40 shadow-none"
             disabled={loading || googleLoading}
@@ -132,6 +133,7 @@ export default function LoginForm({ redirectTo = "/dashboard", onRequireVerifica
           />
         </div>
 
+        {errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
         <Button 
           type="submit" 
           className="mt-4 h-12 w-full rounded-full font-medium transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.02] hover:shadow-[0_0_25px_0_color-mix(in_oklch,var(--primary)_40%,transparent)]" 

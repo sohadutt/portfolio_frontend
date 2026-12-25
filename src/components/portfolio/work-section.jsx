@@ -59,7 +59,7 @@ function Project({ project, isDefaultPortfolio }) {
 export function WorkSection({ data, isDefaultPortfolio }) {
   const rail = useRef(null)
   const [range, setRange] = useState([1, 1])
-  const projects = [...(data.projects.results || data.projects)]
+  const projects = [...data.projects]
   if (isDefaultPortfolio) projects.push(builder)
   useEffect(() => {
     const el = rail.current

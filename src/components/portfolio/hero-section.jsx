@@ -1,17 +1,17 @@
 import { ArrowDownRight, Mail, MapPin } from 'lucide-react'
 import { FaGithub, FaLinkedinIn } from 'react-icons/fa'
 import snapshot from '@/helper/default-portfolio.json'
+import { hasDestination } from './sections'
 
 export function HeroSection({ data, isDefaultPortfolio }) {
   const { personalInfo: info, heroContent: hero, heroActions: actions } = data
   const standard = isDefaultPortfolio && hero.title === snapshot.heroContent.title && hero.description === snapshot.heroContent.description
   const secondary = actions.secondary
   const github = info.github || (secondary.label === 'GitHub' && secondary.href)
-  const showContact = !secondary.href || (secondary.href === github && secondary.label === 'GitHub')
+  const showContact = !hasDestination(secondary.href, data, isDefaultPortfolio) || (secondary.href === github && secondary.label === 'GitHub')
   const name = info.name || hero.eyebrow || hero.title || 'Portfolio'
   const role = standard ? info.title : hero.title || info.title
   const primary = actions.primary
-  const hasProjects = isDefaultPortfolio || (data.projects.results || data.projects).length > 0
   return (
     <section className="intro folio-width" id="home">
       <div className="intro-copy">
@@ -25,7 +25,7 @@ export function HeroSection({ data, isDefaultPortfolio }) {
         {!standard && info.title && info.title !== role && <p className="mt-2 font-medium">{info.title}</p>}
         {(standard || hero.description) && <p className="summary">{standard ? 'I build web apps with Django and React and automate configuration work with Python.' : hero.description}</p>}
         <div className="intro-actions flex flex-wrap items-center gap-3">
-          {primary.href && (primary.href !== '#projects' || hasProjects) && <a className="ink-button" href={primary.href}>{primary.label || 'Explore'} <ArrowDownRight size={18}/></a>}
+          {hasDestination(primary.href, data, isDefaultPortfolio) && <a className="ink-button" href={primary.href}>{primary.label || 'Explore'} <ArrowDownRight size={18}/></a>}
           {(!showContact || primary.href !== '#contact') &&
           <a className="ink-button outline-action" href={showContact ? '#contact' : secondary.href}>
             {showContact ? <><Mail size={17}/> Get in touch</> : secondary.label || 'Learn more'}

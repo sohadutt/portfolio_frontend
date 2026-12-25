@@ -11,7 +11,11 @@
 
     <script>
       const mode = localStorage.getItem('portfolio-theme')
-      document.documentElement.classList.toggle('dark', mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
+      const dark = mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+      document.documentElement.classList.toggle('dark', dark)
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+      const palette = localStorage.getItem('theme')
+      if (/^theme-(ocean|forest|desert|space|sunset)$/.test(palette)) document.documentElement.classList.add(palette)
     </script>
     <title>My Portfolio</title>
     <meta name="title" content="My Portfolio" />

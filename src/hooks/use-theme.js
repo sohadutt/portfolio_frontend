@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react'
+
+export const ThemeContext = createContext(null)
+export const useTheme = () => useContext(ThemeContext)
 
 const STORAGE_KEY = 'portfolio-theme'
 const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)'
@@ -18,17 +21,20 @@ function getPreferredTheme() {
   return window.matchMedia(DARK_SCHEME_QUERY).matches ? 'dark' : 'light'
 }
 
-export function useTheme() {
-  const [theme, setTheme] = useState(getPreferredTheme)
-  const toggleTheme = useCallback(() => {
-    setTheme((currentTheme) => (currentTheme === 'dark' ? 'light' : 'dark'))
+export function useThemeState() {
+  const [theme, setMode] = useState(getPreferredTheme)
+  const setTheme = useCallback(next => {
+    window.localStorage.setItem(STORAGE_KEY, next)
+    setMode(next)
   }, [])
+  const toggleTheme = useCallback(() => {
+    setTheme(theme === 'dark' ? 'light' : 'dark')
+  }, [theme, setTheme])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement
     root.classList.toggle('dark', theme === 'dark')
     root.style.colorScheme = theme
-    window.localStorage.setItem(STORAGE_KEY, theme)
   }, [theme])
 
   useEffect(() => {
@@ -41,13 +47,20 @@ export function useTheme() {
     function handleChange(event) {
       const savedTheme = window.localStorage.getItem(STORAGE_KEY)
       if (!savedTheme) {
-        setTheme(event.matches ? 'dark' : 'light')
+        setMode(event.matches ? 'dark' : 'light')
       }
     }
 
     mediaQuery.addEventListener('change', handleChange)
 
-    return () => mediaQuery.removeEventListener('change', handleChange)
+    function syncMode(event) {
+      if (event.key === STORAGE_KEY || event.key === null) setMode(getPreferredTheme())
+    }
+    window.addEventListener('storage', syncMode)
+    return () => {
+      mediaQuery.removeEventListener('change', handleChange)
+      window.removeEventListener('storage', syncMode)
+    }
   }, [])
 
   return {

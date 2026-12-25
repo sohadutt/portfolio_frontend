@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
-import { Loader2, MailOpen, RefreshCw } from "lucide-react"
+import { MailOpen, RefreshCw } from "lucide-react"
 import { toast } from "sonner"
+import { DashboardLoading, PageHeading } from "./PageHeading"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -89,40 +90,15 @@ export default function SubmissionInbox() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="cinematic-panel relative flex h-[400px] items-center justify-center rounded-[2.5rem] shadow-xl">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <div className="relative flex items-center justify-center">
-            {/* Cinematic Glow Behind Spinner */}
-            <div className="absolute h-20 w-20 rounded-full bg-primary/20 blur-[30px]" />
-            <Loader2 className="relative size-8 animate-spin text-primary" />
-          </div>
-          <p className="text-sm font-light tracking-wide text-muted-foreground">Loading submissions...</p>
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <DashboardLoading label="Loading messages…"/>
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Header Panel */}
-      <div className="cinematic-panel relative overflow-hidden rounded-[2.5rem] p-8 shadow-xl shadow-background/50 lg:flex lg:items-center lg:justify-between">
-        
-        <div className="relative z-10 mb-6 lg:mb-0">
-          <h1 className="text-3xl font-semibold tracking-tight">Inbox</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{count} {count === 1 ? "message" : "messages"}</p>
-        </div>
-        
-        <Button 
-          variant="outline" 
-          className="relative z-10 h-12 w-full rounded-full border-border/50 bg-card/30 px-6 font-medium backdrop-blur-sm transition-all duration-500 hover:border-primary/40 hover:bg-card/60 hover:text-primary lg:w-auto" 
-          onClick={() => changePage(page)}
-        >
-          <RefreshCw className="mr-2.5 size-4" />
-          Refresh inbox
+    <div className="space-y-6">
+      <PageHeading title="Inbox" description={`${count} ${count === 1 ? "message" : "messages"}`}>
+        <Button variant="outline" onClick={() => changePage(page)}>
+          <RefreshCw /> Refresh
         </Button>
-      </div>
+      </PageHeading>
 
       {/* Submissions List */}
       <div className="grid gap-6">
@@ -138,7 +114,7 @@ export default function SubmissionInbox() {
           </div>
         ) : (
           submissions.map((submission) => (
-            <article key={submission.id} className="cinematic-panel-hover group relative rounded-[2rem] border border-border/30 bg-card/20 p-6 sm:p-8 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-primary/30 hover:bg-card/40 hover:shadow-[0_0_30px_0_color-mix(in_oklch,var(--primary)_10%,transparent)]">
+            <article key={submission.id} className="cinematic-panel p-6">
               <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start">
                 <div className="space-y-4">
                   {/* Title & Badges */}

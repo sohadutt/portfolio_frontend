@@ -1,76 +1,69 @@
 import { useEffect, useState } from "react"
 import { Navigate, NavLink, Route, Routes, useNavigate, useParams } from "react-router-dom"
-import { FolderKanban, LayoutDashboard, Loader2, Mail, Zap } from "lucide-react"
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, FolderKanban, Globe, LayoutDashboard, Lock, Mail, Shapes } from "lucide-react"
 import { BuilderHeader } from "@/components/BuilderHeader"
 
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { SideProfile } from "@/components/user/SideProfile"
-import { Toaster } from "@/components/ui/sonner"
+import { DashboardLoading, PageHeading } from "./PageHeading"
+import { savedPalette, usePalette } from "@/hooks/use-palette"
 import PortfolioManager from "@/components/dashboard/PortfolioManager"
 import PortfolioEditor from "@/components/dashboard/PortfolioEditor"
 import SubmissionInbox from "@/components/dashboard/SubmissionInbox"
 import LucideIconBrowser from "@/components/dashboard/LucideIconBrowser"
 import Jobby from "@/components/dashboard/jobby" 
 import { getUserProfile, THEME_MAP } from "@/helper/functions"
-import { Button } from "@/components/ui/button"
 
 const dashboardLinks = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/dashboard/portfolios", label: "Portfolios", icon: FolderKanban },
   { to: "/dashboard/submissions", label: "Inbox", icon: Mail },
-  { to: "/dashboard/jobby", label: "Jobs", icon: Zap },
+  { to: "/dashboard/jobby", label: "Jobs", icon: BriefcaseBusiness },
+  { to: "/dashboard/icons", label: "Icons", icon: Shapes },
 ]
 
-const applyTheme = (themeMode) => {
-  if (themeMode === undefined || themeMode === null) return
-
-  const root = document.documentElement
-  const themeClass = THEME_MAP[themeMode] || "theme-ocean"
-
-  Object.values(THEME_MAP).forEach((theme) => root.classList.remove(theme))
-  root.classList.add(themeClass)
-}
-
-export function DashboardOverview({ profile }) {
+export function DashboardOverview({ profile, palette }) {
+  const count = profile.portfolio_count || 0
+  const shared = profile.enable_share_token && profile.share_token
+  const shortcuts = [
+    ["Inbox", "Read messages from your contact forms.", Mail, "submissions"],
+    ["Jobs", "Compare openings with your skills.", BriefcaseBusiness, "jobby"],
+    ["Icons", "Find an icon for a portfolio section.", Shapes, "icons"],
+  ]
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight">Overview</h1>
-        <NavLink className="ink-button" to="/dashboard/portfolios">{profile.portfolio_count ? "Manage portfolios" : "Create a portfolio"}</NavLink>
-      </div>
-      <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        <article className="cinematic-panel cinematic-panel-hover rounded-[2rem] p-6 sm:p-8">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/80">Account</p>
-          <p className="mt-4 truncate text-xl sm:text-2xl font-medium tracking-tight text-foreground">@{profile?.username}</p>
-          <p className="mt-1 truncate text-sm font-light text-muted-foreground">{profile?.email}</p>
-        </article>
-
-        <article className="cinematic-panel cinematic-panel-hover rounded-[2rem] p-6 sm:p-8">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/80">Portfolio Access</p>
-          <p className="mt-4 text-xl sm:text-2xl font-medium tracking-tight text-foreground flex items-center gap-2.5">
-            {profile?.enable_share_token ? "Public" : "Private"}
-          </p>
-          <p className="mt-1 text-sm font-light text-muted-foreground">
-            {profile?.portfolio_count || 0} portfolio{profile?.portfolio_count === 1 ? "" : "s"}
-          </p>
-        </article>
-
-        <article className="cinematic-panel cinematic-panel-hover rounded-[2rem] p-6 sm:p-8 sm:col-span-2 xl:col-span-1">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/80">Theme</p>
-          <p className="mt-4 text-xl sm:text-2xl font-medium tracking-tight capitalize text-foreground">
-            {(THEME_MAP[profile?.theme_mode] || "theme-ocean").replace("theme-", "")}
-          </p>
-          <p className="mt-1 text-sm font-light text-muted-foreground">
-            {profile?.is_verified ? "Verified account" : "Email verification pending"}
-          </p>
-        </article>
+    <div className="space-y-6">
+      <PageHeading title="Overview" description={profile.is_verified ? `@${profile.username} · Verified account` : `@${profile.username} · Email verification pending`}>
+        <NavLink className="ink-button" to={count ? "/dashboard/portfolios" : "/dashboard/portfolios/1/edit"}>
+          {count ? "Manage portfolios" : "Create a portfolio"} <ArrowRight size={16}/>
+        </NavLink>
+      </PageHeading>
+      <section className="overflow-hidden rounded-2xl border bg-card">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b bg-primary/5 p-5 sm:p-6">
+          <h2 className="flex items-center gap-3 text-xl font-semibold tracking-tight">
+            <FolderKanban className="text-primary" size={22}/> {count} {count === 1 ? "portfolio" : "portfolios"}
+          </h2>
+          {shared && count > 0 && <a href={`/portfolio/${encodeURIComponent(profile.share_token)}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-sm font-medium hover:text-primary">View public page <ArrowUpRight size={16}/></a>}
+        </div>
+        <dl className="grid divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="p-5 sm:p-6">
+            <dt className="text-sm text-muted-foreground">Link sharing</dt>
+            <dd className="mt-2 flex items-center gap-2 font-medium">{shared ? <Globe size={16}/> : <Lock size={16}/>}{shared ? "Enabled" : "Private"}</dd>
+          </div>
+          <div className="p-5 sm:p-6">
+            <dt className="text-sm text-muted-foreground">Color theme</dt>
+            <dd className="mt-2 flex items-center gap-2 font-medium capitalize"><span className="size-4 rounded-full bg-primary"/>{palette.slice(6)}</dd>
+          </div>
+        </dl>
       </section>
-
-      <div className="flex flex-wrap gap-3">
-        <NavLink className="ink-button outline-action" to="/dashboard/submissions">Read messages</NavLink>
-        <NavLink className="ink-button outline-action" to="/dashboard/jobby">Browse jobs</NavLink>
-        <NavLink className="ink-button outline-action" to="/dashboard/icons">Browse icons</NavLink>
-      </div>
+      <nav aria-label="Shortcuts" className="divide-y rounded-2xl border bg-card">
+        {shortcuts.map(([label, description, Icon, path]) => (
+          <NavLink key={path} to={`/dashboard/${path}`} className="group flex items-center gap-4 px-5 py-4 transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-muted sm:px-6">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon size={19}/></span>
+            <span className="flex-1 font-medium">{label}<span className="block text-sm font-normal text-muted-foreground">{description}</span></span>
+            <ArrowRight className="size-4 shrink-0 text-muted-foreground group-hover:text-primary"/>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   )
 }
@@ -87,6 +80,10 @@ export default function DashboardLayout() {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  const [preview, setPreview] = useState(null)
+  const palette = preview || THEME_MAP[profile?.theme_mode] || savedPalette()
+  usePalette(palette, Boolean(profile) && !preview)
+
   useEffect(() => {
     let isMounted = true
     document.title = 'Dashboard | Portfolio Builder'
@@ -95,7 +92,6 @@ export default function DashboardLayout() {
       .then((response) => {
         if (!isMounted) return
         setProfile(response)
-        applyTheme(response?.theme_mode)
       })
       .catch((error) => {
         console.error("Dashboard Load Error:", error)
@@ -120,21 +116,7 @@ export default function DashboardLayout() {
     </div>
   )
 
-  if (loading) {
-    return (
-      <div className="cinematic-ambient flex h-screen w-full items-center justify-center bg-background px-4">
-        <div className="flex flex-col items-center gap-6 text-center">
-          <div className="relative flex items-center justify-center">
-             <div className="absolute h-24 w-24 rounded-full bg-primary/20 blur-[40px]" />
-             <Loader2 className="relative size-10 animate-spin text-primary" />
-          </div>
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">
-            Loading dashboard
-          </p>
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <DashboardLoading label="Loading dashboard…" />
 
   return (
     <SidebarProvider
@@ -145,11 +127,11 @@ export default function DashboardLayout() {
     >
       <div className="dashboard flex min-h-screen w-full min-w-0 text-foreground">
         
-        <SideProfile profileData={profile} onSaved={setProfile} />
+        <SideProfile profileData={profile} onSaved={setProfile} onPreview={setPreview} />
 
         <SidebarInset className="min-w-0 bg-transparent flex flex-col w-full z-10">
           <div className="sticky top-0 z-40 border-b bg-background">
-            <BuilderHeader leading={<SidebarTrigger className="size-9" />} />
+            <BuilderHeader leading={<SidebarTrigger className="size-9" aria-label="Toggle profile settings" />} />
             <nav aria-label="Dashboard" className="mx-auto flex h-12 w-[92%] max-w-6xl items-center justify-between sm:justify-start sm:gap-3">
               {dashboardLinks.map((item) => (
                 <NavLink
@@ -173,7 +155,7 @@ export default function DashboardLayout() {
 
           <div className="mx-auto w-[92%] max-w-6xl min-w-0 flex-1 py-7">
             <Routes>
-              <Route index element={<DashboardOverview profile={profile} />} />
+              <Route index element={<DashboardOverview profile={profile} palette={palette} />} />
               <Route path="portfolios" element={<PortfolioManager shareToken={profile.enable_share_token && profile.share_token} />} />
               <Route path="portfolios/:index/edit" element={<EditPortfolioRoute />} />
               <Route path="submissions" element={<SubmissionInbox />} />
@@ -187,7 +169,6 @@ export default function DashboardLayout() {
           </div>
         </SidebarInset>
 
-        <Toaster position="bottom-right" />
       </div>
     </SidebarProvider>
   )

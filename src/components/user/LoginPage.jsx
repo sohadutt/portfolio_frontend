@@ -10,7 +10,6 @@ import SignupForm from "@/components/user/SignupForm"
 import VerifyForm from "@/components/user/VerifyForm" 
 import ForgotPasswordForm from "@/components/user/ForgotPasswordForm"
 import ResetPasswordForm from "@/components/user/ResetPasswordForm"
-import { THEME_MAP } from "@/helper/functions"
 
 export default function LoginPage() {
   const accessToken = localStorage.getItem("access_token")
@@ -30,10 +29,6 @@ export default function LoginPage() {
   const redirectTo = from ? `${from.pathname || "/dashboard"}${from.search || ""}${from.hash || ""}` : "/dashboard"
 
   useEffect(() => {
-    const root = document.documentElement
-    Object.values(THEME_MAP).forEach(t => root.classList.remove(t))
-    const savedTheme = localStorage.getItem("theme") || "theme-ocean"
-    root.classList.add(savedTheme)
     document.title = "Account | Portfolio Builder"
   }, [])
 
@@ -85,8 +80,8 @@ export default function LoginPage() {
                 {view === "reset-password" && "Set New Password"}
               </h1>
               <p className="text-sm font-light leading-relaxed text-muted-foreground">
-                {view === "login" && "Use your username or email address to access your dashboard."}
-                {view === "verify" && `We've sent a 6-digit code to ${verifyEmail || "your email"}.`}
+                {view === "login" && "Enter your username and password."}
+                {view === "verify" && (verifyEmail ? `Enter the 6-digit code for ${verifyEmail}.` : "Enter your account email to get a verification code.")}
                 {view === "forgot-password" && "Enter your email and we'll send you a code to reset your password."}
                 {view === "reset-password" && `Enter the code sent to ${resetEmail} and your new password.`}
                 {view === "signup" && (
@@ -117,6 +112,7 @@ export default function LoginPage() {
               {view === "verify" && (
                 <VerifyForm 
                   email={verifyEmail} 
+                  onCodeSent={setVerifyEmail}
                   redirectTo={redirectTo} 
                 />
               )}

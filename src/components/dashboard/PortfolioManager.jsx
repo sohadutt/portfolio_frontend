@@ -9,7 +9,8 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { Eye, Loader2, MoreHorizontal, Pencil, Plus } from "lucide-react"
+import { Eye, MoreHorizontal, Pencil, Plus } from "lucide-react"
+import { DashboardLoading, PageHeading } from "./PageHeading"
 import { toast } from "sonner"
 
 // Shadcn UI Components
@@ -171,26 +172,23 @@ export default function PortfolioManager({ shareToken }) {
     },
   })
 
-  if (loading) {
-    return (
-      <div className="flex h-[400px] w-full flex-col items-center justify-center space-y-4 rounded-2xl border border-border/60 bg-background shadow-sm">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">Loading portfolios…</p>
-      </div>
-    )
-  }
+  if (loading) return <DashboardLoading label="Loading portfolios…"/>
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Portfolios</h1>
+      <PageHeading title="Portfolios" description="Edit your pages and choose which ones to share.">
+        <Button onClick={() => navigate(`/dashboard/portfolios/${Math.max(...data.map((item) => Number(item.order_index) || 0), 0) + 1}/edit`)}>
+          <Plus /> New portfolio
+        </Button>
+      </PageHeading>
       {/* Search and Action Buttons: Stacked on mobile, row on md+ */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex items-center justify-between gap-3">
         <Input
           aria-label="Search portfolios by title"
           placeholder="Search by title"
           value={(table.getColumn("title")?.getFilterValue()) ?? ""}
           onChange={(event) => table.getColumn("title")?.setFilterValue(event.target.value)}
-          className="w-full md:max-w-sm rounded-full bg-background"
+          className="h-10 max-w-sm"
         />
         <div className="flex items-center gap-2">
           <DropdownMenu>
@@ -213,12 +211,6 @@ export default function PortfolioManager({ shareToken }) {
             </DropdownMenuContent>
           </DropdownMenu>
           
-          <Button 
-            className="flex-1 md:flex-none rounded-full shadow-none" 
-            onClick={() => navigate(`/dashboard/portfolios/${Math.max(...data.map((item) => Number(item.order_index) || 0), 0) + 1}/edit`)}
-          >
-            <Plus className="mr-2 h-4 w-4" /> New portfolio
-          </Button>
         </div>
       </div>
 

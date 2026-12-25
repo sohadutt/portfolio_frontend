@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-export default function VerifyForm({ email, redirectTo = "/dashboard" }) {
+export default function VerifyForm({ email, onCodeSent, redirectTo = "/dashboard" }) {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [resendLoading, setResendLoading] = useState(false)
@@ -33,17 +33,29 @@ export default function VerifyForm({ email, redirectTo = "/dashboard" }) {
     }
   }
 
-  const handleResend = async () => {
+  const sendCode = async (address) => {
     setResendLoading(true)
     try {
-      await requestOTP(email)
+      await requestOTP(address)
+      onCodeSent(address)
       toast.success("New code sent.")
     } catch (error) {
-      toast.error(error.message || "Transmission failed. Please retry later.")
+      toast.error(error.message || "Couldn’t send the code. Try again later.")
     } finally {
       setResendLoading(false)
     }
   }
+
+  if (!email) return (
+    <form className="space-y-5" onSubmit={event => {
+      event.preventDefault()
+      sendCode(event.currentTarget.elements.email.value.trim())
+    }}>
+      <Label htmlFor="verify-email">Email address</Label>
+      <Input id="verify-email" name="email" type="email" autoComplete="email" required className="h-12" />
+      <Button type="submit" className="h-12 w-full" disabled={resendLoading}>{resendLoading ? "Sending…" : "Send code"}</Button>
+    </form>
+  )
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -54,6 +66,8 @@ export default function VerifyForm({ email, redirectTo = "/dashboard" }) {
         <Input 
           id="verify-otp" 
           name="otp" 
+          autoComplete="one-time-code"
+          inputMode="numeric"
           type="text" 
           placeholder="000000" 
           required 
@@ -89,7 +103,7 @@ export default function VerifyForm({ email, redirectTo = "/dashboard" }) {
       <div className="mt-4 text-center">
         <button
           type="button"
-          onClick={handleResend}
+          onClick={() => sendCode(email)}
           disabled={resendLoading || loading}
           className="text-xs font-light tracking-wide text-muted-foreground transition-colors hover:text-primary disabled:opacity-50"
         >
