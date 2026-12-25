@@ -14,6 +14,7 @@ import snapshot from "@/helper/default-portfolio.json"
 import { Loader2 } from "lucide-react"
 
 import { Toaster } from "@/components/ui/sonner"
+import { BuilderHeader } from "@/components/BuilderHeader"
 import { NavBar } from "@/components/portfolio/nav-bar"
 import { HeroSection } from "@/components/portfolio/hero-section"
 import { AboutSection } from "@/components/portfolio/about-section"
@@ -92,8 +93,12 @@ function GlobalFooter() {
 }
 
 function BaseLayout() {
+  const { pathname } = useLocation()
   return (
     <div className="cinematic-ambient flex min-h-screen flex-col text-foreground">
+      <BuilderHeader>
+        {pathname.toLowerCase() !== "/login" && <Link className="text-sm font-medium" to="/login">Account</Link>}
+      </BuilderHeader>
       <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
@@ -173,6 +178,7 @@ function SharedPortfolioRoute() {
 function AppRouter() {
   return (
     <BrowserRouter>
+      <ScrollReset />
       <Routes>
         <Route path="/" element={<DefaultPortfolioRoute />} />
         <Route path="/home" element={withPageSuspense(<HomePage />, "Loading home")} />
@@ -200,6 +206,14 @@ function AppRouter() {
       </Routes>
     </BrowserRouter>
   )
+}
+
+function ScrollReset() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (!window.location.hash) window.scrollTo({ top: 0, behavior: "instant" })
+  }, [pathname])
+  return null
 }
 
 export default function App() {

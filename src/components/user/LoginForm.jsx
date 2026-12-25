@@ -30,31 +30,31 @@ export default function LoginForm({ redirectTo = "/dashboard", onRequireVerifica
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
-  const [formData, setFormData] = useState({ email: "", password: "" })
+  const [formData, setFormData] = useState({ identifier: "", password: "" })
 
   const handleChange = (e) => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
-  // --- STANDARD EMAIL/PASSWORD LOGIN ---
   const handleSubmit = async (e) => {
     e.preventDefault()
+    const identifier = formData.identifier.trim()
+    const field = identifier.includes("@") ? "email" : "username"
+    if (!identifier) return toast.error("Enter your username or email.")
     setLoading(true)
 
     try {
-      await loginUser(formData)
-      toast.success("Welcome back!")
+      await loginUser({ [field]: identifier, password: formData.password })
       navigate(redirectTo, { replace: true })
     } catch (error) {
       if (error.status === 403 || (error.message && (error.message.toLowerCase().includes("verify") || error.message.toLowerCase().includes("inactive")))) {
-        toast.warning("Verification required to synchronize session.")
-        if (onRequireVerification) {
-          onRequireVerification(formData.email)
-        }
+        const email = field === "email" ? identifier : error.details?.email
+        if (typeof email === "string" && email.includes("@")) onRequireVerification?.(email)
+        else toast.warning("Log in with your email address to verify your account.")
       } else if (error.status === 401 || error.status === 400) {
-        toast.error("Invalid credentials buffer.")
+        toast.error("Check your username or email and password.")
       } else {
-        toast.error(error.message || "Authentication sequence failed.")
+        toast.error(error.message || "Couldn’t log in. Please try again.")
       }
     } finally {
       setLoading(false)
@@ -67,7 +67,6 @@ export default function LoginForm({ redirectTo = "/dashboard", onRequireVerifica
       setGoogleLoading(true);
       try {
         await loginWithGoogle(tokenResponse.access_token);
-        toast.success("Cloud identity verified.");
         navigate(redirectTo, { replace: true });
       } catch (error) {
          console.error("Google Login Error:", error);
@@ -77,7 +76,7 @@ export default function LoginForm({ redirectTo = "/dashboard", onRequireVerifica
       }
     },
     onError: () => {
-      toast.error("Google Sign-In sequence aborted.");
+      toast.error("Google sign-in was interrupted.");
     }
   });
 
@@ -87,16 +86,18 @@ export default function LoginForm({ redirectTo = "/dashboard", onRequireVerifica
       {/* --- CINEMATIC FORM --- */}
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-2.5">
-          <Label htmlFor="login-email" className="text-sm font-medium tracking-wide text-foreground/90 ml-1">
-            Email Address
+          <Label htmlFor="login-identifier" className="text-sm font-medium tracking-wide text-foreground/90 ml-1">
+            Username or email
           </Label>
           <Input 
-            id="login-email" 
-            name="email" 
-            type="email" 
-            placeholder="hello@example.com" 
+            id="login-identifier"
+            name="identifier"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
             required 
-            value={formData.email}
+            value={formData.identifier}
             onChange={handleChange}
             className="h-12 rounded-xl border-border/40 bg-card/30 font-light backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:border-primary/50 focus-visible:ring-1 focus-visible:ring-primary/40 shadow-none"
             disabled={loading || googleLoading}
@@ -121,6 +122,7 @@ export default function LoginForm({ redirectTo = "/dashboard", onRequireVerifica
             id="login-password" 
             name="password" 
             type="password" 
+            autoComplete="current-password"
             placeholder="••••••••"
             required 
             value={formData.password}
@@ -138,11 +140,11 @@ export default function LoginForm({ redirectTo = "/dashboard", onRequireVerifica
           {loading ? (
             <>
               <Loader2 className="mr-2 size-5 animate-spin" />
-              Authenticating...
+              Logging in…
             </>
           ) : (
             <>
-              Sign In
+              Log in
               <ArrowRight className="ml-2 size-5" />
             </>
           )}
@@ -175,7 +177,7 @@ export default function LoginForm({ redirectTo = "/dashboard", onRequireVerifica
         ) : (
           <GoogleIcon className="mr-2 size-5" />
         )}
-        Google Login
+        Continue with Google
       </Button>
       </>}
 

@@ -1,17 +1,18 @@
 import { SectionHeader } from './section-header'
+import { hasAbout, hasDetails } from './sections'
+import snapshot from '@/helper/default-portfolio.json'
 
-export function AboutSection({ data }) {
-  const { aboutContent: about, heroContent: hero, personalInfo: info, heroFocus: focus } = data
+export function AboutSection({ data, isDefaultPortfolio }) {
+  const { aboutContent: about, personalInfo: info, heroFocus: focus } = data
   const badges = [...data.heroBadges, ...data.statusPills]
-  if (!about.title && !about.description && !data.skillGroups.length && !focus.areas.length && !data.heroHighlights.length && !badges.length && !data.heroMetrics.length) return null
-  return <section id="about" className="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+  if (!hasAbout(data)) return null
+  const sample = isDefaultPortfolio && about.title === snapshot.aboutContent.title
+  return <section id="about" className={`grid items-start gap-10 ${data.skillGroups.length ? 'lg:grid-cols-2 lg:gap-16' : ''}`}>
     <div>
-      <SectionHeader eyebrow={data.sectionCopy.about?.eyebrow || 'About'} title={about.title || info.name} description={about.description}/>
-      <details className="mt-6 border-t pt-5">
+      <SectionHeader eyebrow={data.sectionCopy.about?.eyebrow} title={sample ? 'About' : about.title || 'About'}
+        description={sample && about.description === snapshot.aboutContent.description ? 'At Imagine.io, I work on tools for managing configuration changes. Before that, I built React interfaces at Board & Benchers.' : about.description}/>
+      {hasDetails(data) && <details className="mt-6 border-t pt-5">
         <summary>{focus.eyebrow || 'More about me'}</summary>
-        {hero.eyebrow !== info.name && <p className="overline">{hero.eyebrow}</p>}
-        <p>{hero.title}</p>
-        <p>{hero.description}</p>
         <p>{info.subtitle}</p>
         <div className="tags my-4">{badges.map(({label},i) => <span key={i}>{label}</span>)}</div>
         <h3>{focus.title}</h3>
@@ -21,13 +22,13 @@ export function AboutSection({ data }) {
         </div>)}
         {data.heroHighlights.map((item,i) => <p key={i}><strong>{item.title}</strong> {item.description}</p>)}
         {data.heroMetrics.map((item,i) => <p key={i}><strong>{item.value}</strong> {item.label}</p>)}
-      </details>
+      </details>}
     </div>
-    <div className="grid gap-7">
+    {data.skillGroups.length > 0 && <div className="grid gap-7">
       {data.skillGroups.map((group,i) => <article key={i}>
         <h3>{group.title}</h3><p>{group.description}</p>
-        <div className="tags">{group.items?.map((item,j) => <span key={j}>{item}</span>)}</div>
+        <div className="tags">{Array.isArray(group.items) && group.items.map((item,j) => <span key={j}>{item}</span>)}</div>
       </article>)}
-    </div>
+    </div>}
   </section>
 }

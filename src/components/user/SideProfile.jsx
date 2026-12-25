@@ -69,14 +69,16 @@ export function SideProfile({ profileData, onSaved }) {
         enable_share_token: response.enable_share_token,
         share_token: response.share_token ?? prev?.share_token,
       }))
+      onSaved?.({ ...profileData, enable_share_token: response.enable_share_token,
+        share_token: response.enable_share_token ? response.share_token ?? profileData.share_token : null })
       toast.success(response.enable_share_token ? "Sharing enabled" : "Sharing disabled")
     } catch (error) {
       setFormData((prev) => ({
         ...prev,
         enable_share_token: previousEnabled,
-        share_token: previousEnabled ? prev?.share_token : null,
+        share_token: previousEnabled ? formData.share_token : null,
       }))
-      toast.error(error.message || "Protocol update failed")
+      toast.error(error.message || "Couldn’t update sharing.")
     }
   }
 
@@ -93,7 +95,7 @@ export function SideProfile({ profileData, onSaved }) {
       const fileExt = file.name.split('.').pop().toLowerCase()
 
       if (fileExt === 'heic' || fileExt === 'heif') {
-        toast.loading("Converting HEIC buffer...", { id: "heic-convert" })
+        toast.loading("Converting photo…", { id: "heic-convert" })
         try {
           const { default: heic2any } = await import('heic2any')
           const convertedBlob = await heic2any({ blob: file, toType: "image/jpeg" })
@@ -184,7 +186,7 @@ export function SideProfile({ profileData, onSaved }) {
       toast.success("Profile saved")
       setNewImageFile(null) 
     } catch (error) {
-      toast.error(error.message || "Sync failed")
+      toast.error(error.message || "Couldn’t save your profile.")
     } finally {
       setLoading(false)
     }
@@ -196,13 +198,13 @@ export function SideProfile({ profileData, onSaved }) {
       toast.success("Signed out")
       window.location.href = "/login"
     } catch {
-      toast.error("Termination failed")
+      toast.error("Couldn’t log out. Please try again.")
     }
   }
 
   return (
     <>
-      <Sidebar variant="inset" collapsible="icon" className="border-r border-border/30 bg-background/40 backdrop-blur-3xl">
+      <Sidebar collapsible="offcanvas" className="border-r bg-background">
         <SidebarHeader className="border-b border-border/20 p-5">
           <div className="flex items-center gap-4">
             <div 
@@ -250,7 +252,7 @@ export function SideProfile({ profileData, onSaved }) {
 
         <SidebarContent className="gap-0 py-2">
           <SidebarGroup>
-            <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-primary/80">Identity</SidebarGroupLabel>
+            <SidebarGroupLabel className="px-4 text-sm font-semibold">Profile</SidebarGroupLabel>
             <SidebarGroupContent className="space-y-4 p-4">
               <div className="space-y-1.5">
                 <Label htmlFor="first_name" className="text-xs font-medium tracking-wide text-muted-foreground">First Name</Label>
@@ -288,13 +290,13 @@ export function SideProfile({ profileData, onSaved }) {
           </SidebarGroup>
 
           <SidebarGroup>
-            <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-[0.2em] text-primary/80">Deployment</SidebarGroupLabel>
+            <SidebarGroupLabel className="px-4 text-sm font-semibold">Sharing</SidebarGroupLabel>
             <SidebarGroupContent className="p-4">  
               <div className="group relative flex items-center justify-between gap-4 rounded-2xl border border-border/30 bg-card/20 p-4 transition-all duration-500 hover:border-primary/30">
                 <div className="space-y-0.5">
                   <p className="text-sm font-medium tracking-tight text-foreground">Visibility</p>
                   <p className="text-[11px] font-light text-muted-foreground">
-                    {formData?.enable_share_token ? "Public Live" : "Private Node"}
+                    {formData?.enable_share_token ? "Public" : "Private"}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -305,13 +307,14 @@ export function SideProfile({ profileData, onSaved }) {
                       size="icon"
                       className="size-8 rounded-lg text-primary hover:bg-primary/10"
                       onClick={copyShareLink}
-                      title="Copy indexed link"
+                      title="Copy portfolio link"
                     >
                       <Copy className="size-3.5" />
                     </Button>
                   )}
                   <Switch
                     id="sidebar-share-toggle"
+                    aria-label="Public portfolio sharing"
                     checked={formData?.enable_share_token || false}
                     onCheckedChange={handleShareToggle}
                     className="data-[state=checked]:bg-primary"
@@ -330,7 +333,7 @@ export function SideProfile({ profileData, onSaved }) {
               disabled={loading}
             >
               {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-              {loading ? "Syncing..." : "Commit Changes"}
+              {loading ? "Saving…" : "Save changes"}
             </Button>
           )}
           <Button 
@@ -339,7 +342,7 @@ export function SideProfile({ profileData, onSaved }) {
             onClick={handleLogout}
           >
             <LogOut className="mr-3 h-4 w-4" />
-            End Session
+            Log out
           </Button>
         </SidebarFooter>
       </Sidebar>
@@ -347,7 +350,7 @@ export function SideProfile({ profileData, onSaved }) {
       <Dialog open={isCropModalOpen} onOpenChange={setIsCropModalOpen}>
         <DialogContent className="max-w-md border-border/30 bg-background/80 backdrop-blur-2xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-medium tracking-tight">Adjust Frame</DialogTitle>
+            <DialogTitle className="text-xl font-medium tracking-tight">Crop photo</DialogTitle>
           </DialogHeader>
           <div className="flex items-center justify-center overflow-hidden rounded-2xl border border-border/40 bg-card/20 p-4">
             {imgSrc && (
@@ -358,13 +361,13 @@ export function SideProfile({ profileData, onSaved }) {
                 aspect={1}
                 circularCrop
               >
-                <img ref={imgRef} src={imgSrc} alt="Buffer" onLoad={onImageLoad} className="max-h-[50vh] object-contain" />
+                <img ref={imgRef} src={imgSrc} alt="Profile photo" onLoad={onImageLoad} className="max-h-[50vh] object-contain" />
               </ReactCrop>
             )}
           </div>
           <DialogFooter className="gap-3 sm:gap-0">
             <Button variant="outline" className="rounded-full border-border/50 bg-card/30" onClick={() => setIsCropModalOpen(false)}>Cancel</Button>
-            <Button className="rounded-full px-6 shadow-none" onClick={generateCroppedImage}>Apply Protocol</Button>
+            <Button className="px-6" onClick={generateCroppedImage}>Use photo</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -25,7 +25,7 @@ export default function ResetPasswordForm({ email, onSuccess }) {
         otp: formData.otp, 
         new_password: formData.new_password 
       })
-      toast.success("Security credentials updated successfully.")
+      toast.success("Password updated.")
       onSuccess() // Shifts the view back to login
     } catch (error) {
       toast.error(error.message || "Invalid verification code or request expired.")
@@ -55,7 +55,7 @@ export default function ResetPasswordForm({ email, onSuccess }) {
 
       <div className="space-y-2.5">
         <Label htmlFor="new-password" className="text-sm font-medium tracking-wide text-foreground/90">
-          New Security Password
+          New password
         </Label>
         <Input 
           id="new-password" 
@@ -69,7 +69,7 @@ export default function ResetPasswordForm({ email, onSuccess }) {
           className="h-12 rounded-xl border-border/40 bg-card/40 font-light backdrop-blur-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:border-primary focus-visible:bg-card/60 focus-visible:ring-1 focus-visible:ring-primary/40 shadow-none"
         />
         <p className="px-1 text-[11px] font-light leading-relaxed text-muted-foreground">
-          Minimum 8 characters required. Ensure your new password is distinct from previous versions.
+          Use at least 8 characters.
         </p>
       </div>
 

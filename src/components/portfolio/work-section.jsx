@@ -1,4 +1,6 @@
-import { useRef, useState, useEffect } from 'react'
+import { createElement, useRef, useState, useEffect } from 'react'
+import { resolveIcon } from '@/helper/functions'
+import { sectionCopy } from './sections'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog'
 import { SectionHeader } from './section-header'
@@ -6,20 +8,25 @@ import snapshot from '@/helper/default-portfolio.json'
 
 const builder = {
   title: 'Portfolio Builder', eyebrow: 'Web app',
-  description: 'The builder behind this portfolio lets you edit projects, experience, links and themes, then publish multiple versions of your portfolio.',
+  description: 'I built this app to edit and publish different versions of my portfolio.',
   stack: ['React', 'Vite', 'Dashboard CMS'], github: 'https://github.com/sohadutt/portfolio_backend',
-  href: '/home', ctaLabel: 'Make your portfolio',
+  href: '/home', ctaLabel: 'Open builder',
 }
 
-function Project({ project, index, isDefaultPortfolio }) {
+function Project({ project, isDefaultPortfolio }) {
+  const [failed, setFailed] = useState(null)
   const art = project === builder ? 4 : snapshot.projects.findIndex(item => item.title === project.title)
-  const cover = isDefaultPortfolio && art >= 0 ? art : [1,3][index % 2]
+  const cover = project.imageUrl || project.image_url || (isDefaultPortfolio && art >= 0 ? `/assets/project-${art}.webp` : null)
   const { title, eyebrow, description, stack, href, github, stat } = project
   return <article className="project">
     <Dialog>
       <DialogTrigger className="group block w-full text-left">
         <div className="cover">
-          <img alt="" loading="lazy" width="900" height="510" src={project.imageUrl || `/assets/project-${cover}.webp`} />
+          {cover && failed !== cover ?
+            <img alt="" loading="lazy" width="900" height="510" src={cover} onError={() => setFailed(cover)}/> :
+            <div className="grid aspect-[900/510] place-items-center bg-primary/10 text-primary">
+              {createElement(resolveIcon(project.icon || project.icon_name || 'FolderGit2'), {size: 44, strokeWidth: 1.4})}
+            </div>}
         </div>
         <div className="flex items-start justify-between gap-3 pt-5">
           <div>
@@ -29,7 +36,7 @@ function Project({ project, index, isDefaultPortfolio }) {
           <span className="round-action"><Plus size={17}/></span>
         </div>
       </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto wrap-anywhere sm:max-w-xl">
         <p className="overline">{eyebrow}</p>
         <DialogTitle className="text-2xl tracking-tight">{title}</DialogTitle>
         <DialogDescription className="text-base leading-relaxed">{description}</DialogDescription>
@@ -41,6 +48,11 @@ function Project({ project, index, isDefaultPortfolio }) {
         </div>
       </DialogContent>
     </Dialog>
+    {description && <p className="line-clamp-3 text-sm">{description}</p>}
+    <div className="mt-3 flex flex-wrap gap-4 text-sm font-medium">
+      {href && <a className="inline-flex items-center gap-1 hover:text-primary" href={href}>{project.ctaLabel || project.cta_label || 'Open project'} <ArrowUpRight size={15}/></a>}
+      {github && <a className="inline-flex items-center gap-1 hover:text-primary" href={github}>GitHub <ArrowUpRight size={15}/></a>}
+    </div>
   </article>
 }
 
@@ -67,8 +79,7 @@ export function WorkSection({ data, isDefaultPortfolio }) {
     }
   }, [projects.length])
   if (!projects.length) return null
-  const copy = data.sectionCopy.projects || {}
-  const standard = isDefaultPortfolio && copy.title === snapshot.sectionCopy.projects.title
+  const copy = sectionCopy(data, 'projects', isDefaultPortfolio)
   function move(direction) {
     const el = rail.current
     const step = el.children[1].offsetLeft - el.children[0].offsetLeft
@@ -78,7 +89,7 @@ export function WorkSection({ data, isDefaultPortfolio }) {
   }
   return <section id="projects" className="folio-width block-section">
     <div className="mb-7 flex items-end justify-between gap-3">
-      <SectionHeader title={standard ? 'Selected projects' : copy.title || 'Projects'} eyebrow={!standard && copy.eyebrow} description={!standard && copy.description}/>
+      <SectionHeader title={copy.title || 'Projects'} eyebrow={copy.eyebrow} description={copy.description}/>
       {projects.length > 1 && <div className={`flex items-center gap-2 ${projects.length <= 3 ? 'lg:hidden' : ''} ${projects.length === 2 ? 'md:hidden' : ''}`}>
         <span aria-live="polite" className="mr-3 hidden font-mono text-xs text-muted-foreground sm:block">{range[0] === range[1] ? range[0] : `${range[0]}–${range[1]}`} / {projects.length}</span>
         <button className="round-action" aria-label="Previous project" onClick={() => move(-1)}><ArrowLeft size={18}/></button>
@@ -86,7 +97,7 @@ export function WorkSection({ data, isDefaultPortfolio }) {
       </div>}
     </div>
     <div className="project-rail" ref={rail}>
-      {projects.map((project,i) => <Project key={i} project={project} index={i} isDefaultPortfolio={isDefaultPortfolio}/>)}
+      {projects.map((project,i) => <Project key={i} project={project} isDefaultPortfolio={isDefaultPortfolio}/>)}
     </div>
   </section>
 }

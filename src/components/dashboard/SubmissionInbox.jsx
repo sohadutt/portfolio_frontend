@@ -108,12 +108,10 @@ export default function SubmissionInbox() {
     <div className="space-y-6 sm:space-y-8">
       {/* Header Panel */}
       <div className="cinematic-panel relative overflow-hidden rounded-[2.5rem] p-8 shadow-xl shadow-background/50 lg:flex lg:items-center lg:justify-between">
-        {/* Subtle Ambient Glow */}
-        <div className="absolute -left-20 -top-20 h-[300px] w-[300px] rounded-full bg-primary/10 blur-[100px] pointer-events-none" />
         
         <div className="relative z-10 mb-6 lg:mb-0">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary/80">Submissions</p>
-          <h2 className="mt-2 text-3xl font-medium tracking-tight text-foreground">{count} enquiry records</h2>
+          <h1 className="text-3xl font-semibold tracking-tight">Inbox</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{count} {count === 1 ? "message" : "messages"}</p>
         </div>
         
         <Button 
@@ -135,7 +133,7 @@ export default function SubmissionInbox() {
             </div>
             <p className="text-xl font-medium tracking-tight text-foreground">No submissions yet</p>
             <p className="mt-2 max-w-sm text-sm font-light leading-relaxed text-muted-foreground">
-              Messages from your public portfolio contact form will securely appear here.
+              Messages sent through your portfolio will appear here.
             </p>
           </div>
         ) : (

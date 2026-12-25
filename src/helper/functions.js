@@ -113,7 +113,10 @@ const createRequestError = (error) => {
 
 const unwrapResponseData = (responseData) => responseData?.data ?? responseData;
 
-const ensureArray = (value) => (Array.isArray(value) ? value : []);
+const ensureArray = (value) => {
+    const list = Array.isArray(value) ? value : value?.results;
+    return Array.isArray(list) ? list.filter(Boolean) : [];
+};
 
 const normalizePortfolioDocument = (payload = {}) => {
     const raw = unwrapResponseData(payload) || {};
@@ -326,7 +329,9 @@ export const fetchPortfolio = (token = null, index = 1) => {
     const url = token ? URLS.PORTFOLIO_SHARED(token, index) : URLS.PORTFOLIO_DEFAULT(index);
     return getRequest(url, {}, { skipAuth: true, skipAuthRedirect: true, timeout: 60000 }).then(payload => {
         const doc = normalizePortfolioDocument(payload);
-        if (!doc.personalInfo.name && !doc.heroContent.title && !doc.projects.length) throw new Error('Portfolio unavailable');
+        if (!doc.personalInfo.name && !doc.heroContent.title && !ensureArray(doc.projects).length &&
+            !ensureArray(doc.experience).length && !doc.aboutContent.description && !doc.contactMethods.length &&
+            !doc.skillGroups.length && !doc.showcaseCategories.length) throw new Error('Portfolio unavailable');
         return doc;
     });
 };

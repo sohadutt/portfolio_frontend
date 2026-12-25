@@ -1,45 +1,11 @@
-import { Link } from "react-router-dom";
-import { ArrowLeft, Moon, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useTheme } from "@/hooks/use-theme";
+import { useEffect } from "react";
 
 export default function Privacy() {
-  const { theme, setTheme } = useTheme();
+  useEffect(() => { document.title = "Privacy Policy | Portfolio Builder" }, [])
 
   return (
     <div className="max-w-3xl mx-auto py-12 px-4 sm:px-6 lg:px-8 w-full">
       
-      {/* --- HEADER: Back Button & Theme Toggle --- */}
-      <div className="flex items-center justify-between mb-10 border-b pb-6">
-        <Button variant="ghost" asChild className="-ml-4 text-muted-foreground hover:text-foreground">
-          <Link to="/Login">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back
-          </Link>
-        </Button>
-
-        <div className="flex items-center gap-2 rounded-full border bg-card p-1 shadow-sm">
-          <Button
-            type="button"
-            variant={theme === "light" ? "default" : "ghost"}
-            size="sm"
-            className="rounded-full w-8 h-8 p-0"
-            onClick={() => setTheme("light")}
-          >
-            <Sun className="size-4" />
-          </Button>
-          <Button
-            type="button"
-            variant={theme === "dark" ? "default" : "ghost"}
-            size="sm"
-            className="rounded-full w-8 h-8 p-0"
-            onClick={() => setTheme("dark")}
-          >
-            <Moon className="size-4" />
-          </Button>
-        </div>
-      </div>
-      {/* ----------------------------------------- */}
 
       <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl">
         Privacy Policy

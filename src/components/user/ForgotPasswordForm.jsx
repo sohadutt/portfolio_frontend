@@ -18,7 +18,7 @@ export default function ForgotPasswordForm({ onOtpSent }) {
     setLoading(true)
     try {
       await forgotPassword(email)
-      toast.success("Recovery protocol initiated. Check your inbox.")
+      toast.success("Check your inbox for a reset code.")
       onOtpSent(email) // Shift the view to the reset password form
     } catch (error) {
       toast.error(error.message || "Something went wrong. Please try again.")
@@ -45,7 +45,7 @@ export default function ForgotPasswordForm({ onOtpSent }) {
           disabled={loading}
         />
         <p className="px-1 text-[11px] font-light leading-relaxed text-muted-foreground">
-          We will send a unique 6-digit verification code to this address if it is indexed in our system.
+          If there’s an account with this address, we’ll send a 6-digit code.
         </p>
       </div>
 
@@ -58,7 +58,7 @@ export default function ForgotPasswordForm({ onOtpSent }) {
         {loading ? (
           <>
             <Loader2 className="mr-2 size-5 animate-spin" />
-            Transmitting...
+            Sending…
           </>
         ) : (
           <>

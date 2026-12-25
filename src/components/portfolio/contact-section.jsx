@@ -24,17 +24,18 @@ import {
   FieldContent,
 } from '@/components/ui/field'
 import { Loader2 } from 'lucide-react'
+import { sectionCopy } from './sections'
 
-export function ContactSection({ data = {} }) {
+export function ContactSection({ data, isDefaultPortfolio }) {
   const { token, index = 1 } = useParams()
 
   
   // Safely extract data from the API payload
-  const sectionCopy = data.sectionCopy || data.section_copy || {}
-  const contactCopy = sectionCopy.contact || {}
+  const contactCopy = sectionCopy(data, 'contact', isDefaultPortfolio)
   
   const rawMethods = data.contactMethods || data.contact_methods || []
-  const contactMethods = Array.isArray(rawMethods) ? rawMethods : []
+  const email = data.personalInfo.email
+  const contactMethods = !rawMethods.length && email ? [{ label: 'Email', value: email, href: `mailto:${email}` }] : rawMethods
   
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})

@@ -24,7 +24,7 @@ export function Footer({ data = {}, isScrolling }) {
 
       {(
         <div className="flex flex-wrap items-center justify-center gap-8 sm:justify-end">
-          <a href="/home" className="text-sm hover:text-primary">Make your portfolio ↗</a>
+          <a href="/home" className="text-sm hover:text-primary">Portfolio Builder ↗</a>
           {footerLinks.map((link, index) => {
             const IconComponent = link.icon || link.icon_name ? resolveIcon(link.icon || link.icon_name) : null
 

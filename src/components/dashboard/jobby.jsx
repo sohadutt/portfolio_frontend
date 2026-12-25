@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { 
-    Briefcase, Star, Lock, Zap, Search, Play, Filter, 
+    Briefcase, Star, Zap, Search, Play, Filter,
     ExternalLink, Loader2, X, MapPin, Building2, Calendar, 
     LayoutTemplate, GraduationCap, Globe // <-- Globe imported here
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { 
     fetchJobbyCredits, 
     fetchAllJobs, 
@@ -102,17 +103,17 @@ const Jobby = () => {
     }, [isPremium, activeTab, pagination.page, siteName, minScore]);
 
     const handleRunPipeline = async () => {
-        if (!siteName) return alert("Please enter a site name (e.g., deloitte) in the filter first to run the pipeline.");
+        if (!siteName) return toast.error("Enter a site name first.");
         
         try {
             setIsStarting(true);
             await startJobbyPipeline(siteName, { scraper: true, processor: true });
-            alert(`Pipeline started for ${siteName}! This runs in the background. Check back in a few minutes.`);
+            toast.success(`Searching ${siteName}. Check back in a few minutes.`);
             
             const creditData = await fetchJobbyCredits();
             setCredits(creditData.job_analysis_limit || 0);
         } catch (error) {
-            alert(error.message || "Failed to start pipeline. Check your credits.");
+            toast.error(error.message || "Couldn’t start the search. Check your credits.");
         } finally {
             setIsStarting(false);
         }
@@ -287,7 +288,7 @@ const Jobby = () => {
                     <Loader2 className="relative size-10 animate-spin text-primary" />
                 </div>
                 <p className="text-xs font-bold uppercase tracking-[0.25em] text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
-                    Loading Jobby Workspace
+                    Loading jobs
                 </p>
             </div>
         );
@@ -296,47 +297,31 @@ const Jobby = () => {
     // --- NON-PREMIUM ADVERTISEMENT VIEW ---
     if (!isPremium) {
         return (
-            <div className="mx-auto mt-10 max-w-4xl p-4 sm:p-6">
-                <div className="cinematic-panel cinematic-panel-strong relative overflow-hidden rounded-[3rem] p-10 text-center shadow-2xl sm:p-16">
-                    <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-primary/10 blur-[90px]" />
-                    <div className="pointer-events-none absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-accent/10 blur-[90px]" />
-                    <div className="pointer-events-none absolute -right-4 top-10 text-primary/5">
-                        <Lock size={280} />
-                    </div>
-                    
-                    <div className="relative z-10 flex flex-col items-center space-y-8">
-                        <div className="flex size-24 items-center justify-center rounded-[2rem] border border-primary/20 bg-primary/10 text-primary shadow-[0_0_30px_rgba(var(--primary),0.2)]">
-                            <Zap className="size-12" />
-                        </div>
+            <section className="space-y-6">
                         <div className="space-y-4">
-                            <h2 className="text-4xl font-medium tracking-tight text-foreground sm:text-5xl">Unlock AI Job Matching</h2>
-                            <p className="mx-auto max-w-2xl text-lg font-light leading-relaxed text-muted-foreground">
-                                Stop scrolling through hundreds of irrelevant job postings. Upgrade to Premium and let our AI scrape, analyze, and match open positions directly to your portfolio skills.
+                            <h2 className="text-3xl font-semibold tracking-tight">Job matches</h2>
+                            <p className="text-muted-foreground">
+                                Job matching is available on the Premium plan.
                             </p>
                         </div>
                         <div className="mb-8 mt-4 grid w-full grid-cols-1 gap-6 text-left sm:grid-cols-3 sm:gap-8">
                             <div className="cinematic-panel rounded-2xl p-6">
                                 <Briefcase className="mb-4 size-6 text-primary" />
-                                <h3 className="text-lg font-medium tracking-tight text-foreground">Automated Scraping</h3>
-                                <p className="mt-2 text-sm font-light leading-relaxed text-muted-foreground">Pull jobs directly from top company career portals.</p>
+                                <h3 className="text-lg font-medium tracking-tight text-foreground">Job listings</h3>
+                                <p className="mt-2 text-sm text-muted-foreground">Find openings from company careers pages.</p>
                             </div>
                             <div className="cinematic-panel rounded-2xl p-6">
                                 <Star className="mb-4 size-6 text-amber-500" />
-                                <h3 className="text-lg font-medium tracking-tight text-foreground">Smart Scoring</h3>
-                                <p className="mt-2 text-sm font-light leading-relaxed text-muted-foreground">Gemini AI reads your portfolio and scores your match percentage.</p>
+                                <h3 className="text-lg font-medium tracking-tight text-foreground">Match scores</h3>
+                                <p className="mt-2 text-sm text-muted-foreground">See how closely your portfolio matches each role.</p>
                             </div>
                             <div className="cinematic-panel rounded-2xl p-6">
                                 <Search className="mb-4 size-6 text-emerald-500" />
-                                <h3 className="text-lg font-medium tracking-tight text-foreground">Tag Extraction</h3>
-                                <p className="mt-2 text-sm font-light leading-relaxed text-muted-foreground">Instantly see which of your skills perfectly align with the job.</p>
+                                <h3 className="text-lg font-medium tracking-tight text-foreground">Skills</h3>
+                                <p className="mt-2 text-sm text-muted-foreground">Compare your skills with job requirements.</p>
                             </div>
                         </div>
-                        <button className="inline-flex h-14 items-center justify-center rounded-full bg-primary px-10 text-base font-medium tracking-wide text-primary-foreground shadow-[0_0_20px_rgba(var(--primary),0.3)] transition-all duration-300 hover:scale-[1.02] hover:bg-primary/90">
-                            Upgrade to Premium Now
-                        </button>
-                    </div>
-                </div>
-            </div>
+            </section>
         );
     }
 
@@ -352,8 +337,8 @@ const Jobby = () => {
                         <Zap className="size-6" />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-medium tracking-tight text-foreground">Jobby AI Matcher</h1>
-                        <p className="mt-1 text-sm font-light leading-relaxed text-muted-foreground">Review scraped jobs and AI portfolio matches.</p>
+                        <h1 className="text-2xl font-semibold tracking-tight">Jobs</h1>
+                        <p className="mt-1 text-sm text-muted-foreground">Browse openings and compare them with your portfolio.</p>
                     </div>
                 </div>
                 
@@ -365,10 +350,10 @@ const Jobby = () => {
                     <button 
                         onClick={handleRunPipeline}
                         disabled={isStarting || credits <= 0}
-                        className="inline-flex items-center gap-2.5 rounded-full bg-primary px-6 py-2.5 text-sm font-medium tracking-wide text-primary-foreground shadow-[0_0_20px_rgba(var(--primary),0.3)] transition-all duration-300 hover:scale-[1.02] hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
+                        className="ink-button disabled:pointer-events-none disabled:opacity-50"
                     >
                         {isStarting ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />}
-                        {isStarting ? "Processing..." : "Run Pipeline"}
+                        {isStarting ? "Searching…" : "Find jobs"}
                     </button>
                 </div>
             </div>
@@ -394,7 +379,7 @@ const Jobby = () => {
                             : 'text-muted-foreground hover:bg-card/50 hover:text-foreground'
                         }`}
                     >
-                        Raw Jobs
+                        All jobs
                     </button>
                 </div>
 
@@ -446,7 +431,7 @@ const Jobby = () => {
                         </div>
                         <h3 className="text-xl font-medium tracking-tight text-foreground">No jobs found</h3>
                         <p className="mt-2 max-w-sm text-sm font-light leading-relaxed text-muted-foreground">
-                            Try adjusting your filters or run a new pipeline to scrape and score more jobs.
+                            Change your filters or start a new search.
                         </p>
                     </div>
                 )}

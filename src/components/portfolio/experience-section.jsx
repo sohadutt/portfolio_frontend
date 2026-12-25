@@ -1,13 +1,14 @@
 import { SectionHeader } from './section-header'
+import { sectionCopy } from './sections'
 
-export function ExperienceSection({ data, activeHover, onRelationChange }) {
+export function ExperienceSection({ data, activeHover, onRelationChange, isDefaultPortfolio }) {
   const jobs = data.experience.results || data.experience
-  const copy = data.sectionCopy.experience || {}
+  const copy = sectionCopy(data, 'experience', isDefaultPortfolio)
   if (!jobs.length && !data.featuredModules.length) return null
   return <section id="experience">
     <SectionHeader eyebrow={copy.eyebrow} title={copy.title || 'Experience'} description={copy.description}/>
-    <div className="mt-9 grid gap-10 lg:grid-cols-[1.35fr_1fr]">
-      <div className="grid content-start gap-8">
+    <div className={`mt-9 grid gap-10 ${jobs.length && data.featuredModules.length ? 'lg:grid-cols-[1.35fr_1fr]' : 'max-w-3xl'}`}>
+      {jobs.length > 0 && <div className="grid content-start gap-8">
         {jobs.map((job,i) => {
           const tags = job.relatedComponents || job.related_components || []
           return <article key={i} onMouseEnter={() => onRelationChange(job.relation)} onMouseLeave={() => onRelationChange(null)}>
@@ -20,10 +21,10 @@ export function ExperienceSection({ data, activeHover, onRelationChange }) {
             </details>}
           </article>
         })}
-      </div>
-      <div>{data.featuredModules.map((item,i) => <details key={i} className={`border-t py-5 ${activeHover && activeHover === item.relation ? 'text-primary' : ''}`}>
+      </div>}
+      {data.featuredModules.length > 0 && <div>{data.featuredModules.map((item,i) => <details key={i} className={`border-t py-5 ${activeHover && activeHover === item.relation ? 'text-primary' : ''}`}>
         <summary>{item.title}</summary><p>{item.body}</p><p>{item.details}</p>
-      </details>)}</div>
+      </details>)}</div>}
     </div>
   </section>
 }

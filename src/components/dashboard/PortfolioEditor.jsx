@@ -65,16 +65,10 @@ const extractList = (field) => {
 function EditorSection({ title, description, action, preview, children }) {
   return (
     <div className="cinematic-panel-strong relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] border border-border/30 bg-card/10 shadow-xl shadow-background/40 mb-8 last:mb-0">
-      {/* Subtle Ambient Glow */}
-      <div className="absolute -left-20 -top-20 h-[300px] w-[300px] rounded-full bg-primary/5 blur-[100px] pointer-events-none" />
       
       <div className="relative z-10 border-b border-border/30 p-6 sm:p-8 bg-transparent">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <div className="h-2 w-2 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(var(--primary),0.8)]" />
-              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-primary/80">Editing Section</span>
-            </div>
             <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground">{title}</h2>
             {description ? <p className="text-sm sm:text-base font-light text-muted-foreground">{description}</p> : null}
           </div>
@@ -408,7 +402,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
             <div className="absolute h-20 w-20 rounded-full bg-primary/20 blur-[30px]" />
             <Loader2 className="relative size-8 animate-spin text-primary" />
           </div>
-          <p className="text-sm font-light tracking-wide text-muted-foreground">Initializing editor workspace...</p>
+          <p className="text-sm text-muted-foreground">Loading portfolio…</p>
         </div>
       </div>
     )
@@ -429,13 +423,13 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
             </div>
             <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-foreground">Edit portfolio</h1>
             <p className="text-sm font-light text-muted-foreground sm:text-base">
-              Refine the public portfolio content with a quieter, cleaner editing workspace.
+              Save changes to update this portfolio.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-4">
             <div className="flex flex-1 items-start sm:items-center gap-4 rounded-2xl border border-border/30 bg-card/20 px-4 py-3 backdrop-blur-sm transition-colors hover:border-primary/20">
-              <Switch className="mt-1 sm:mt-0 shrink-0 data-[state=checked]:bg-primary" checked={formData.isEnabled} onCheckedChange={(checked) => setFormData((current) => ({ ...current, isEnabled: checked }))} />
+              <Switch aria-label="Public access" className="mt-1 sm:mt-0 shrink-0 data-[state=checked]:bg-primary" checked={formData.isEnabled} onCheckedChange={(checked) => setFormData((current) => ({ ...current, isEnabled: checked }))} />
               <div>
                 <p className="text-sm font-medium tracking-wide">Public access</p>
                 <p className="text-xs font-light text-muted-foreground mt-0.5">Control whether this portfolio is visible.</p>
@@ -450,11 +444,11 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
       </div>
 
       <Tabs defaultValue="identity" className="flex w-full flex-col gap-6">
-        <div className="sticky top-18 sm:top-[5.5rem] z-30 w-full">
-          <div className="w-full overflow-x-auto rounded-full border border-border/40 bg-background/70 backdrop-blur-xl p-2 shadow-lg [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="sticky top-[114px] z-30 w-full">
+          <div className="w-full overflow-x-auto border-b bg-background py-2">
             <TabsList
               variant="line"
-              className="flex w-max min-w-full gap-2 rounded-full border-0 bg-transparent p-0 shadow-none"
+              className="flex w-full gap-0 border-0 bg-transparent p-0 shadow-none"
             >
               {[
                 { value: "identity", icon: User, label: "Identity" },
@@ -466,9 +460,9 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
                 <TabsTrigger 
                   key={tab.value}
                   value={tab.value} 
-                  className="flex-1 shrink-0 flex justify-center items-center rounded-full px-5 py-2.5 text-sm font-medium tracking-wide text-muted-foreground transition-all duration-300 data-[state=active]:bg-primary/15 data-[state=active]:text-primary data-[state=active]:shadow-[0_0_15px_rgba(var(--primary),0.1)] hover:text-foreground"
+                  className="flex-1 rounded-lg px-0 py-2 text-[11px] min-[375px]:text-xs sm:text-sm font-medium text-muted-foreground transition-colors data-[state=active]:bg-primary/10 data-[state=active]:text-primary hover:text-foreground"
                 >
-                  <tab.icon className="mr-2 size-4" /> {tab.label}
+                  <tab.icon className="hidden size-4 lg:block" /> {tab.label}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -542,7 +536,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
             description="Top-of-page messaging and headline copy."
             preview={
               <div className="space-y-4 max-w-3xl">
-                <p className="text-xs font-bold uppercase tracking-[0.25em] text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
+                <p className="text-sm font-medium text-primary">
                   {formData.heroContent.eyebrow || "Eyebrow Text"}
                 </p>
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-foreground leading-[1.05]">
@@ -798,7 +792,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
 
           <EditorSection
             title="Showcase categories"
-            description="UI system showcase content with relation mapping and icons."
+            description="Group related skills and choose an icon for each group."
             action={<Button type="button" variant="outline" size="sm" className="w-full sm:w-auto rounded-full border-border/50 bg-card/30 hover:bg-card/60 transition-colors" onClick={() => addItem("showcaseCategories")}><Plus className="mr-2 size-4" />Add category</Button>}
           >
             <div className="flex flex-col gap-5">

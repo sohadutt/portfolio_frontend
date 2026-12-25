@@ -22,6 +22,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -39,108 +40,7 @@ import {
   updatePortfolioVisibility,
 } from "@/store/portfolioSlice"
 
-const ACTION_MENU_WIDTH = 192
-const ACTION_MENU_HEIGHT = 112
-const ACTION_MENU_MARGIN = 8
-
-function getMenuPosition(event) {
-  const maxX = window.innerWidth - ACTION_MENU_WIDTH - ACTION_MENU_MARGIN
-  const maxY = window.innerHeight - ACTION_MENU_HEIGHT - ACTION_MENU_MARGIN
-
-  return {
-    x: Math.max(ACTION_MENU_MARGIN, Math.min(event.clientX, maxX)),
-    y: Math.max(ACTION_MENU_MARGIN, Math.min(event.clientY, maxY)),
-  }
-}
-
-function PortfolioActionMenu({ onPreview, onEdit }) {
-  const [open, setOpen] = useState(false)
-  const [position, setPosition] = useState({ x: 0, y: 0 })
-
-  useEffect(() => {
-    if (!open) return
-
-    function handlePointerDown(event) {
-      if (!event.target.closest("[data-portfolio-action-menu]")) {
-        setOpen(false)
-      }
-    }
-
-    function handleKeyDown(event) {
-      if (event.key === "Escape") setOpen(false)
-    }
-
-    function handleResize() {
-      setOpen(false)
-    }
-
-    window.addEventListener("pointerdown", handlePointerDown)
-    window.addEventListener("keydown", handleKeyDown)
-    window.addEventListener("resize", handleResize)
-
-    return () => {
-      window.removeEventListener("pointerdown", handlePointerDown)
-      window.removeEventListener("keydown", handleKeyDown)
-      window.removeEventListener("resize", handleResize)
-    }
-  }, [open])
-
-  const openAtPointer = (event) => {
-    setPosition(getMenuPosition(event))
-    setOpen((current) => !current)
-  }
-
-  const runAction = (action) => {
-    setOpen(false)
-    action()
-  }
-
-  return (
-    <div className="flex justify-end sm:justify-start" data-portfolio-action-menu>
-      <Button
-        variant="ghost"
-        className="h-8 w-8 p-0"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onPointerDown={(event) => {
-          event.preventDefault()
-          openAtPointer(event)
-        }}
-      >
-        <span className="sr-only">Open menu</span>
-        <MoreHorizontal className="h-4 w-4" />
-      </Button>
-
-      {open ? (
-        <div
-          role="menu"
-          className="fixed z-50 w-48 rounded-md bg-popover/95 p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 backdrop-blur-xl"
-          style={{ left: position.x, top: position.y }}
-        >
-          <div className="px-2 py-1.5 text-sm font-semibold">Actions</div>
-          <button
-            type="button"
-            role="menuitem"
-            className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-hidden hover:bg-foreground/10 focus:bg-foreground/10"
-            onClick={() => runAction(onPreview)}
-          >
-            <Eye className="h-4 w-4" /> View Live
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-hidden hover:bg-foreground/10 focus:bg-foreground/10"
-            onClick={() => runAction(onEdit)}
-          >
-            <Pencil className="h-4 w-4" /> Edit Content
-          </button>
-        </div>
-      ) : null}
-    </div>
-  )
-}
-
-export default function PortfolioManager() {
+export default function PortfolioManager({ shareToken }) {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const { items: data, loading } = useSelector(selectDashboardPortfolios)
@@ -205,6 +105,7 @@ export default function PortfolioManager() {
         return (
           <div className="flex items-center gap-3">
             <Switch
+              aria-label={`Public access for portfolio ${orderIndex}`}
               checked={isEnabled}
               onCheckedChange={() => handleToggleVisibility(orderIndex, isEnabled)}
             />
@@ -221,14 +122,31 @@ export default function PortfolioManager() {
       cell: ({ row }) => {
         const portfolio = row.original
         return (
-          <PortfolioActionMenu
-            onPreview={() => window.open(`/preview/${portfolio.order_index}`, "_blank")}
-            onEdit={() => navigate(`/dashboard/portfolios/${portfolio.order_index}/edit`)}
-          />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label={`Actions for portfolio ${portfolio.order_index}`}>
+                <MoreHorizontal />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => navigate(`/dashboard/portfolios/${portfolio.order_index}/edit`)}>
+                <Pencil /> Edit content
+              </DropdownMenuItem>
+              {shareToken && portfolio.is_enabled ? (
+                <DropdownMenuItem asChild>
+                  <a href={`/portfolio/${encodeURIComponent(shareToken)}/${portfolio.order_index}`} target="_blank" rel="noreferrer">
+                    <Eye /> View live
+                  </a>
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem disabled>{!portfolio.is_enabled ? "Portfolio is hidden" : "Sharing is off"}</DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )
       },
     },
-  ], [handleToggleVisibility, navigate])
+  ], [handleToggleVisibility, navigate, shareToken])
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
@@ -257,17 +175,19 @@ export default function PortfolioManager() {
     return (
       <div className="flex h-[400px] w-full flex-col items-center justify-center space-y-4 rounded-2xl border border-border/60 bg-background shadow-sm">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">Loading workspace...</p>
+        <p className="text-sm text-muted-foreground">Loading portfolios…</p>
       </div>
     )
   }
 
   return (
     <div className="space-y-6">
+      <h1 className="text-3xl font-semibold tracking-tight">Portfolios</h1>
       {/* Search and Action Buttons: Stacked on mobile, row on md+ */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <Input
-          placeholder="Filter by title..."
+          aria-label="Search portfolios by title"
+          placeholder="Search by title"
           value={(table.getColumn("title")?.getFilterValue()) ?? ""}
           onChange={(event) => table.getColumn("title")?.setFilterValue(event.target.value)}
           className="w-full md:max-w-sm rounded-full bg-background"
@@ -297,12 +217,12 @@ export default function PortfolioManager() {
             className="flex-1 md:flex-none rounded-full shadow-none" 
             onClick={() => navigate(`/dashboard/portfolios/${Math.max(...data.map((item) => Number(item.order_index) || 0), 0) + 1}/edit`)}
           >
-            <Plus className="mr-2 h-4 w-4" /> New Portfolio
+            <Plus className="mr-2 h-4 w-4" /> New portfolio
           </Button>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-border/60 bg-background shadow-sm">
+      <div className="overflow-hidden rounded-2xl border bg-card">
         {/* Removed min-w-[760px] to allow native mobile squishing */}
         <Table>
           <TableHeader className="bg-muted/25">

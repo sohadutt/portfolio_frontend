@@ -54,17 +54,17 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
       setGoogleLoading(true);
       try {
         await loginWithGoogle(tokenResponse.access_token);
-        toast.success("Account verified via Google Cloud.");
+        toast.success("Signed in with Google.");
         navigate(redirectTo, { replace: true });
       } catch (error) {
          console.error("Google Signup Error:", error);
-         toast.error("Cloud verification failed. Please retry.");
+         toast.error("Google sign-in failed. Please try again.");
       } finally {
         setGoogleLoading(false);
       }
     },
     onError: () => {
-      toast.error("Verification sequence aborted.");
+      toast.error("Google sign-in was interrupted.");
     }
   });
 
@@ -76,7 +76,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
       await registerUser(formData)
       setOtpValue("")
       setOtpOpen(true)
-      toast.success("Identity profile created. Verification required.");
+      toast.success("Check your email for a verification code.");
     } catch (err) {
       if (err.status === 400) {
         setOtpValue("")
@@ -98,10 +98,10 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
     try {
       await verifyOTP(formData.email, otpValue)
       setOtpOpen(false)
-      toast.success("Authentication sequence complete.");
+      toast.success("Email verified.");
       navigate(redirectTo, { replace: true })
     } catch (err) {
-      toast.error(err.message || "Invalid credentials buffer.");
+      toast.error(err.message || "Check the code and try again.");
     } finally {
       setOtpLoading(false)
     }
@@ -111,7 +111,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
     setResendLoading(true)
     try {
       await requestOTP(formData.email)
-      toast.success("New verification buffer transmitted.");
+      toast.success("New code sent.");
     } catch (err) {
       toast.error(err.message || "Transmission failed.");
     } finally {
@@ -143,7 +143,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="signup-password" className="text-sm font-medium tracking-wide text-foreground/90">
-              Secure Password
+              Password
             </Label>
             <Input
               id="signup-password"
@@ -166,7 +166,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
             {loading ? (
               <>
                 <Loader2 className="mr-2 size-5 animate-spin" />
-                Initializing...
+                Creating account…
               </>
             ) : (
               <>
@@ -177,9 +177,9 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
           </Button>
 
           <p className="mt-4 text-center text-[11px] font-light leading-relaxed text-muted-foreground">
-            By initializing account creation, you consent to our{" "}
+            By creating an account, you agree to our{" "}
             <a href="/terms" className="text-foreground underline underline-offset-4 hover:text-primary transition-colors">
-              Terms of Protocol
+              Terms of Service
             </a>{" "}
             and{" "}
             <a href="/privacy" className="text-foreground underline underline-offset-4 hover:text-primary transition-colors">
@@ -213,7 +213,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
           ) : (
             <GoogleIcon className="mr-2 size-5" />
           )}
-          Google Sign-up
+          Continue with Google
         </Button>
       </>}
 
@@ -226,9 +226,9 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
             <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary mb-2">
               <ShieldCheck className="size-7" />
             </div>
-            <DialogTitle className="text-center text-2xl font-medium tracking-tight">Verify Protocol</DialogTitle>
+            <DialogTitle className="text-center text-2xl font-medium tracking-tight">Verify your email</DialogTitle>
             <DialogDescription className="text-center font-light leading-relaxed">
-              Enter the 6-digit buffer sent to <span className="text-foreground font-medium">{formData.email}</span> to synchronize your account.
+              Enter the 6-digit code sent to <span className="text-foreground font-medium">{formData.email}</span>.
             </DialogDescription>
           </DialogHeader>
 
@@ -263,7 +263,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
                 {resendLoading ? (
                   <Loader2 className="size-4 animate-spin" />
                 ) : (
-                  "Resend Buffer"
+                  "Resend code"
                 )}
               </Button>
               <Button 
@@ -274,7 +274,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
                 {otpLoading ? (
                   <Loader2 className="size-4 animate-spin" />
                 ) : (
-                  "Verify Access"
+                  "Verify email"
                 )}
               </Button>
             </DialogFooter>

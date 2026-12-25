@@ -17,17 +17,17 @@ export default function VerifyForm({ email, redirectTo = "/dashboard" }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!otp || otp.length < 6) {
-      toast.error("Please enter the complete 6-digit buffer.")
+      toast.error("Enter all 6 digits.")
       return
     }
 
     setLoading(true)
     try {
       await verifyOTP(email, otp)
-      toast.success("Identity verified. Access granted.")
+      toast.success("Email verified.")
       navigate(redirectTo, { replace: true })
     } catch (error) {
-      toast.error(error.message || "Invalid or expired verification buffer.")
+      toast.error(error.message || "Invalid or expired code.")
     } finally {
       setLoading(false)
     }
@@ -37,7 +37,7 @@ export default function VerifyForm({ email, redirectTo = "/dashboard" }) {
     setResendLoading(true)
     try {
       await requestOTP(email)
-      toast.success("A new verification buffer has been transmitted.")
+      toast.success("New code sent.")
     } catch (error) {
       toast.error(error.message || "Transmission failed. Please retry later.")
     } finally {
@@ -63,7 +63,7 @@ export default function VerifyForm({ email, redirectTo = "/dashboard" }) {
           className="h-12 rounded-xl border-border/40 bg-card/40 text-center text-xl font-light tracking-[0.5em] backdrop-blur-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:border-primary focus-visible:bg-card/60 focus-visible:ring-1 focus-visible:ring-primary/40 shadow-none"
         />
         <p className="px-1 text-[11px] font-light leading-relaxed text-muted-foreground">
-          Enter the unique sequence sent to your registered address to synchronize your account.
+          If you can’t find the code, check your spam folder.
         </p>
       </div>
 
@@ -93,7 +93,7 @@ export default function VerifyForm({ email, redirectTo = "/dashboard" }) {
           disabled={resendLoading || loading}
           className="text-xs font-light tracking-wide text-muted-foreground transition-colors hover:text-primary disabled:opacity-50"
         >
-          {resendLoading ? "Transmitting fresh buffer..." : "Didn't receive a sequence? Resend"}
+          {resendLoading ? "Sending…" : "Resend code"}
         </button>
       </div>
     </form>

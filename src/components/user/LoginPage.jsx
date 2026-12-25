@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react"
-import { useTheme } from "@/hooks/use-theme"
-import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom"
+import { Navigate, useLocation, useSearchParams } from "react-router-dom"
 import {
-  BriefcaseBusiness,
   ArrowLeft
 } from "lucide-react"
 
@@ -15,7 +13,6 @@ import ResetPasswordForm from "@/components/user/ResetPasswordForm"
 import { THEME_MAP } from "@/helper/functions"
 
 export default function LoginPage() {
-  useTheme()
   const accessToken = localStorage.getItem("access_token")
   const location = useLocation()
   const [searchParams] = useSearchParams()
@@ -63,15 +60,7 @@ export default function LoginPage() {
   const isAuthFlow = ["login", "signup"].includes(view)
 
   return (
-    <div className="grid min-h-[85svh] items-center gap-8 px-5 py-8 lg:grid-cols-2 lg:gap-16 lg:px-[8vw]">
-      <div>
-        <Link to="/home" className="flex items-center gap-3 text-lg font-semibold"><BriefcaseBusiness size={23}/>MyPortfolio</Link>
-        <div className="hidden lg:block">
-          <h1 className="mt-12 text-5xl font-semibold tracking-tight">Your work, in one place.</h1>
-          <p className="mt-4 text-lg text-muted-foreground">Update your projects, customize your portfolio and manage inquiries.</p>
-          <img src="/assets/ridges.webp" alt="" className="mt-6 w-full mix-blend-multiply dark:invert dark:hue-rotate-180 dark:mix-blend-screen"/>
-        </div>
-      </div>
+    <div className="grid flex-1 items-center px-4 py-10">
       <div className="mx-auto w-full max-w-md">
         {/* Dynamic Back Button for sub-flows */}
         {isBackable && (
@@ -88,15 +77,15 @@ export default function LoginPage() {
           <div className="relative z-10 space-y-7">
             {/* HEADER */}
             <div className="space-y-2">
-              <h2 className="text-2xl font-medium tracking-tight text-foreground">
-                {view === "login" && "Welcome back"}
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                {view === "login" && "Log in"}
                 {view === "signup" && "Create account"}
                 {view === "verify" && "Verify your email"}
                 {view === "forgot-password" && "Reset Password"}
                 {view === "reset-password" && "Set New Password"}
-              </h2>
+              </h1>
               <p className="text-sm font-light leading-relaxed text-muted-foreground">
-                {view === "login" && "Enter your email and password to continue."}
+                {view === "login" && "Use your username or email address to access your dashboard."}
                 {view === "verify" && `We've sent a 6-digit code to ${verifyEmail || "your email"}.`}
                 {view === "forgot-password" && "Enter your email and we'll send you a code to reset your password."}
                 {view === "reset-password" && `Enter the code sent to ${resetEmail} and your new password.`}
