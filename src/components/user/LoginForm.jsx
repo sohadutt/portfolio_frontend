@@ -148,6 +148,7 @@ export default function LoginForm({ redirectTo = "/dashboard", onRequireVerifica
           )}
         </Button>
       </form>
+      {import.meta.env.VITE_GOOGLE_CLIENT_ID && <>
 
       {/* --- DIVIDER --- */}
       <div className="relative">
@@ -176,6 +177,7 @@ export default function LoginForm({ redirectTo = "/dashboard", onRequireVerifica
         )}
         Google Login
       </Button>
+      </>}
 
     </div>
   )

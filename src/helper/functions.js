@@ -1,7 +1,6 @@
 import axios from 'axios';
-import { createElement } from 'react';
-import { Component } from 'lucide-react';
-import { DynamicIcon, iconNames } from 'lucide-react/dynamic';
+import { createElement, lazy, Suspense } from 'react';
+import { Component, Mail, Globe, FolderGit2, BriefcaseBusiness, Code2 } from 'lucide-react';
 import { URLS } from './urls'; // Ensure this matches your file structure
 
 export const THEME_MAP = {
@@ -18,21 +17,17 @@ export const TIER_MAP = {
     2: 'Premium',
 };
 
-const normalizeIconName = (value = "") => value.replace(/[-_\s]/g, "").toLowerCase();
-const iconNameMap = new Map(iconNames.map((name) => [normalizeIconName(name), name]));
+// Keep the full icon catalog off the initial portfolio load.
+const commonIcons = new Map(Object.entries({ Component, Mail, Globe, FolderGit2, BriefcaseBusiness, Code2 }));
+const CustomIcon = lazy(() => import('../components/CustomIcon'));
 
-export const resolveIcon = (iconName, fallback = Component) => {
-    if (typeof iconName === "function") return iconName;
-
-    const resolvedName = iconNameMap.get(normalizeIconName(iconName));
-    if (!resolvedName) return fallback;
-
-    return function ResolvedLucideIcon(props) {
-        return createElement(DynamicIcon, {
-            ...props,
-            name: resolvedName,
-            fallback,
-        });
+export const resolveIcon = (name, fallback = Component) => {
+    if (typeof name === 'function') return name;
+    if (!name || typeof name !== 'string') return fallback;
+    if (commonIcons.has(name)) return commonIcons.get(name);
+    return function ResolvedIcon(props) {
+        return createElement(Suspense, { fallback: createElement(fallback, props) },
+            createElement(CustomIcon, { ...props, name, fallback }));
     };
 };
 
@@ -121,9 +116,13 @@ const unwrapResponseData = (responseData) => responseData?.data ?? responseData;
 const ensureArray = (value) => (Array.isArray(value) ? value : []);
 
 const normalizePortfolioDocument = (payload = {}) => {
-    const document = unwrapResponseData(payload) || {};
+    const raw = unwrapResponseData(payload) || {};
+    const document = Object.fromEntries(Object.entries(raw).map(([key, value]) => [
+        key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()), value,
+    ]));
 
     return {
+        ...raw,
         ...document,
         orderIndex: document.orderIndex ?? document.order_index ?? document.new_order_index,
         isEnabled: document.isEnabled ?? document.is_enabled,
@@ -325,7 +324,11 @@ export const uploadResumeFile = async (file, index = 1) => {
 
 export const fetchPortfolio = (token = null, index = 1) => {
     const url = token ? URLS.PORTFOLIO_SHARED(token, index) : URLS.PORTFOLIO_DEFAULT(index);
-    return getRequest(url, {}, { skipAuth: true, skipAuthRedirect: true }).then(normalizePortfolioDocument);
+    return getRequest(url, {}, { skipAuth: true, skipAuthRedirect: true, timeout: 60000 }).then(payload => {
+        const doc = normalizePortfolioDocument(payload);
+        if (!doc.personalInfo.name && !doc.heroContent.title && !doc.projects.length) throw new Error('Portfolio unavailable');
+        return doc;
+    });
 };
 export const fetchPublicPortfolio = (token = null, index = 1) => fetchPortfolio(token, index);
 

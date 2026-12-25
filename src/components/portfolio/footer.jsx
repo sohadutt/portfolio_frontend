@@ -22,8 +22,9 @@ export function Footer({ data = {}, isScrolling }) {
         © {new Date().getFullYear()} {infoString}
       </p>
 
-      {footerLinks.length > 0 && (
+      {(
         <div className="flex flex-wrap items-center justify-center gap-8 sm:justify-end">
+          <a href="/home" className="text-sm hover:text-primary">Make your portfolio ↗</a>
           {footerLinks.map((link, index) => {
             const IconComponent = link.icon || link.icon_name ? resolveIcon(link.icon || link.icon_name) : null
 

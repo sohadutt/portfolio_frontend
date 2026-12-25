@@ -25,9 +25,9 @@ import {
 } from '@/components/ui/field'
 import { Loader2 } from 'lucide-react'
 
-export function ContactSection({ data = {}, isScrolling }) {
-  const { token } = useParams() 
-  const [activeMethod, setActiveMethod] = useState(null)
+export function ContactSection({ data = {} }) {
+  const { token, index = 1 } = useParams()
+
   
   // Safely extract data from the API payload
   const sectionCopy = data.sectionCopy || data.section_copy || {}
@@ -74,7 +74,7 @@ export function ContactSection({ data = {}, isScrolling }) {
         priority: parseInt(formData.priority, 10)
       }
 
-      await submitContactForm(payload, token)
+      await submitContactForm(payload, token, Number(index))
       toast.success("Message sent successfully!")
       
       setFormData({
@@ -99,60 +99,16 @@ export function ContactSection({ data = {}, isScrolling }) {
 
   return (
     <section id="contact" className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
-      {/* Left Panel: Contact Methods */}
-      <div className="cinematic-panel-strong relative overflow-hidden rounded-[2.5rem] p-8 shadow-lg">
-        {/* Subtle Ambient Glow */}
-        <div className="absolute -left-20 top-10 h-[300px] w-[300px] rounded-full bg-primary/10 blur-[100px] pointer-events-none" />
-
-        <div className="relative z-10">
-          <SectionHeader
-            eyebrow={contactCopy.eyebrow || "Contact"}
-            title={contactCopy.title || "Let's build reliable, product-focused systems."}
-            description={contactCopy.description || "Reach out for backend automation, Django and API work, or frontend implementation with React and Tailwind CSS."}
-          />
-          <div className="mt-10 space-y-4">
-            {contactMethods.map(({ label, value, href, icon, icon_name }, index) => {
-              const IconComponent = resolveIcon(icon || icon_name || "Mail")
-              const isActive = activeMethod === index
-
-              return (
-                <a
-                  key={label || index}
-                  href={href || '#contact'}
-                  className={`group flex items-center justify-between rounded-2xl border px-6 py-5 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                    isActive
-                      ? 'border-primary/40 bg-primary/10 shadow-lg'
-                      : `border-border/30 bg-card/20 backdrop-blur-sm ${isScrolling ? '' : 'hover:border-primary/30 hover:bg-card/40'}`
-                  }`}
-                  onMouseEnter={() => !isScrolling && setActiveMethod(index)}
-                  onMouseLeave={() => !isScrolling && setActiveMethod(null)}
-                >
-                  <div className="flex items-center gap-4">
-                    <div className={`flex size-12 items-center justify-center rounded-2xl border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                      isActive
-                        ? "bg-primary text-primary-foreground border-primary scale-110 shadow-lg"
-                        : "bg-card/40 text-primary border-border/40 group-hover:scale-110"
-                    }`}>
-                      {createElement(IconComponent, { className: "size-5" })}
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        {label}
-                      </p>
-                      <p className="mt-1.5 text-base font-semibold tracking-tight text-foreground">
-                        {value}
-                      </p>
-                    </div>
-                  </div>
-                </a>
-              )
-            })}
-          </div>
+      <div>
+        <SectionHeader eyebrow={contactCopy.eyebrow} title={contactCopy.title || 'Get in touch'} description={contactCopy.description}/>
+        <div className="mt-8 divide-y">
+          {contactMethods.map(({label,value,href,icon,icon_name},i) => <a key={i} href={href || undefined} className="flex items-center gap-4 py-4 hover:text-primary">
+            {createElement(resolveIcon(icon || icon_name || 'Mail'), {className:'size-5 shrink-0'})}
+            <div><p className="overline mb-1">{label}</p>{value}</div>
+          </a>)}
         </div>
       </div>
-
-      {/* Right Panel: Form */}
-      <div className={`cinematic-panel relative rounded-[2.5rem] p-8 shadow-lg transition-all duration-500 ${isScrolling ? '' : 'hover:border-primary/30 hover:shadow-xl'}`}>
+      <div className="rounded-2xl border p-5 sm:p-8">
         <form onSubmit={handleSubmit} className="relative z-10 flex h-full flex-col justify-between">
           <FieldGroup className="grid gap-6 sm:grid-cols-2">
             <Field data-invalid={!!errors.name}>
@@ -162,7 +118,7 @@ export function ContactSection({ data = {}, isScrolling }) {
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                className="h-12 rounded-xl border-border/40 bg-card/30 px-4 text-base backdrop-blur-sm transition-all duration-500 focus-visible:border-primary focus-visible:bg-card/50 focus-visible:ring-2 focus-visible:ring-primary/40 shadow-md"
+                className="h-12 rounded-xl border-border px-4 text-base transition-colors focus-visible:border-primary focus-visible:bg-card/50 focus-visible:ring-2 focus-visible:ring-primary/40 shadow-md"
                 placeholder={"Your name"}
                 required
               />
@@ -177,7 +133,7 @@ export function ContactSection({ data = {}, isScrolling }) {
                 type="email"
                 value={formData.email}
                 onChange={handleChange}
-                className="h-12 rounded-xl border-border/40 bg-card/30 px-4 text-base backdrop-blur-sm transition-all duration-500 focus-visible:border-primary focus-visible:bg-card/50 focus-visible:ring-2 focus-visible:ring-primary/40 shadow-md"
+                className="h-12 rounded-xl border-border px-4 text-base transition-colors focus-visible:border-primary focus-visible:bg-card/50 focus-visible:ring-2 focus-visible:ring-primary/40 shadow-md"
                 placeholder={"hello@example.com"}
                 required
               />
@@ -192,7 +148,7 @@ export function ContactSection({ data = {}, isScrolling }) {
                 type="tel"
                 value={formData.phone}
                 onChange={handleChange}
-                className="h-12 rounded-xl border-border/40 bg-card/30 px-4 text-base backdrop-blur-sm transition-all duration-500 focus-visible:border-primary focus-visible:bg-card/50 focus-visible:ring-2 focus-visible:ring-primary/40 shadow-md"
+                className="h-12 rounded-xl border-border px-4 text-base transition-colors focus-visible:border-primary focus-visible:bg-card/50 focus-visible:ring-2 focus-visible:ring-primary/40 shadow-md"
                 placeholder="+1 (555) 000-0000"
               />
               {errors.phone && <FieldError>{errors.phone}</FieldError>}
@@ -201,7 +157,7 @@ export function ContactSection({ data = {}, isScrolling }) {
             <Field data-invalid={!!errors.priority}>
               <FieldLabel htmlFor="priority" className="text-sm font-semibold tracking-wide">Urgency</FieldLabel>
               <Select value={formData.priority} onValueChange={handleSelectChange}>
-                <SelectTrigger id="priority" className="h-12 rounded-xl border-border/40 bg-card/30 px-4 text-base backdrop-blur-sm transition-all duration-500 focus:border-primary focus:bg-card/50 focus:ring-2 focus:ring-primary/40 shadow-md">
+                <SelectTrigger id="priority" className="h-12 rounded-xl border-border px-4 text-base transition-colors focus:border-primary focus:bg-card/50 focus:ring-2 focus:ring-primary/40 shadow-md">
                   <SelectValue placeholder="Select priority" />
                 </SelectTrigger>
                 <SelectContent className="border-border/40 bg-background/95 backdrop-blur-md">

@@ -9,23 +9,27 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
 
+    <script>
+      const mode = localStorage.getItem('portfolio-theme')
+      document.documentElement.classList.toggle('dark', mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
+    </script>
     <title>My Portfolio</title>
     <meta name="title" content="My Portfolio" />
     <meta name="description" content="Welcome to my professional portfolio. Explore my projects, skills, and experience in web development and design." />
     <meta name="keywords" content="Portfolio, Software Engineer, Web Developer, Projects, Resume, React" />
-    <meta name="author" content="Your Name" />
+    <meta name="author" content="Soham Dutta" />
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://sohadutt-portfolio.vercel.app/" />
     <meta property="og:title" content="My Portfolio" />
     <meta property="og:description" content="Welcome to my professional portfolio. Explore my projects, skills, and experience in web development and design." />
-    <meta property="og:image" content="https://sohadutt-portfolio.vercel.app/assets/og-image.jpg" />
+    <meta property="og:image" content="https://sohadutt-portfolio.vercel.app/assets/og-image.jpeg" />
 
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content="https://sohadutt-portfolio.vercel.app/" />
     <meta property="twitter:title" content="My Portfolio" />
     <meta property="twitter:description" content="Welcome to my professional portfolio. Explore my projects, skills, and experience in web development and design." />
-    <meta property="twitter:image" content="https://sohadutt-portfolio.vercel.app/assets/og-image.jpg" />
+    <meta property="twitter:image" content="https://sohadutt-portfolio.vercel.app/assets/og-image.jpeg" />
 
   </head>
   <body>

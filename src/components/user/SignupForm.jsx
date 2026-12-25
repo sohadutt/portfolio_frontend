@@ -183,11 +183,12 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
             </a>{" "}
             and{" "}
             <a href="/privacy" className="text-foreground underline underline-offset-4 hover:text-primary transition-colors">
-              Privacy Framework
+              Privacy Policy
             </a>
             .
           </p>
         </form>
+      {import.meta.env.VITE_GOOGLE_CLIENT_ID && <>
 
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
@@ -195,7 +196,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
           </div>
           <div className="relative flex justify-center text-[10px] uppercase tracking-widest font-medium">
             <span className="bg-background px-3 text-muted-foreground">
-              Secondary Auth
+              Or continue with
             </span>
           </div>
         </div>
@@ -214,6 +215,7 @@ export default function SignupForm({ redirectTo = "/dashboard" }) {
           )}
           Google Sign-up
         </Button>
+      </>}
 
       </div>
 

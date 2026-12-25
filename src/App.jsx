@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, useRef, useMemo } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import {
   BrowserRouter,
   Navigate,
@@ -10,6 +10,7 @@ import {
   Link
 } from "react-router-dom"
 import { useDispatch, useSelector } from "react-redux"
+import snapshot from "@/helper/default-portfolio.json"
 import { Loader2 } from "lucide-react"
 
 import { Toaster } from "@/components/ui/sonner"
@@ -23,23 +24,10 @@ import { ContactSection } from "@/components/portfolio/contact-section"
 import { Footer } from "@/components/portfolio/footer" 
 import { THEME_MAP } from "@/helper/functions"
 import { useTheme } from "@/hooks/use-theme"
-import { loadPublicPortfolio, selectPublicPortfolio } from "@/store/portfolioSlice"
+import { getPublicPortfolioKey, loadPublicPortfolio, selectPublicPortfolio } from "@/store/portfolioSlice"
 import { GoogleOAuthProvider } from '@react-oauth/google'
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
-
-function GoogleProviderWrapper({ children }) {
-  if (!GOOGLE_CLIENT_ID) {
-    console.warn("Google Client ID is not set. Google OAuth features will be disabled.")
-    return children
-  }
-
-  return (
-    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      {children}
-    </GoogleOAuthProvider>
-  )
-}
 
 const LoginPage = lazy(() => import("@/components/user/LoginPage"))
 const HomePage = lazy(() => import("@/components/home.jsx"))
@@ -110,167 +98,66 @@ function BaseLayout() {
         <Outlet />
       </main>
       <GlobalFooter />
+      <Toaster />
     </div>
   )
 }
 
 function PortfolioShell({ data, isDefaultPortfolio = false }) {
-  const { theme, toggleTheme, mounted } = useTheme()
+  const { theme, toggleTheme } = useTheme()
   const [activeHover, setActiveHover] = useState(null)
-  const [navVisible, setNavVisible] = useState(true)
-  
-  const isScrollingRef = useRef(false)
+  const owner = data.personalInfo?.name
+  useEffect(() => {
+    document.title = owner ? `${owner} — Portfolio` : 'Portfolio'
+    applyTheme(data.themeMode ?? 0)
+  }, [owner, data.themeMode])
 
   useEffect(() => {
-    const ownerName = data?.personalInfo?.name || data?.personal_info?.name
-    if (ownerName) {
-      document.title = `${ownerName}'s Portfolio`
-    } else {
-      document.title = 'My Portfolio'
-    }
-  }, [data])
-
-  useEffect(() => {
-    applyTheme(data?.themeMode ?? data?.theme_mode)
-  }, [data?.themeMode, data?.theme_mode])
-
-  useEffect(() => {
-    let scrollTimeout
-    let ticking = false
-    
-    function handlePointerMove(event) {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          setNavVisible((prev) => {
-            const next = event.clientY <= 96 || window.scrollY < 24
-            return prev === next ? prev : next 
-          })
-          ticking = false
-        })
-        ticking = true
-      }
-    }
-
-    function handleScroll() {
-      if (!isScrollingRef.current) {
-        isScrollingRef.current = true
-        document.body.style.pointerEvents = 'none' 
-      }
-
-      setNavVisible((prev) => {
-        if (window.scrollY < 24 && !prev) return true
-        return prev
-      })
-
-      clearTimeout(scrollTimeout)
-      
-      scrollTimeout = setTimeout(() => {
-        isScrollingRef.current = false
-        document.body.style.pointerEvents = '' 
-      }, 150)
-    }
-
-    window.addEventListener("pointermove", handlePointerMove)
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    
-    return () => {
-      clearTimeout(scrollTimeout)
-      window.removeEventListener("pointermove", handlePointerMove)
-      window.removeEventListener("scroll", handleScroll)
-      document.body.style.pointerEvents = ''
-    }
+    const target = document.getElementById(window.location.hash.slice(1))
+    target?.scrollIntoView({ behavior: 'instant' })
   }, [])
 
-  const memoizedHero = useMemo(() => <HeroSection data={data} />, [data])
-  const memoizedAbout = useMemo(() => <AboutSection data={data} />, [data])
-  const memoizedWork = useMemo(() => <WorkSection data={data} isDefaultPortfolio={isDefaultPortfolio} />, [data, isDefaultPortfolio])
-  const memoizedContact = useMemo(() => <ContactSection data={data} />, [data])
-  const memoizedFooter = useMemo(() => <Footer data={data} />, [data])
-
-  if (!mounted) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <Loader2 className="size-6 animate-spin text-muted-foreground" />
-      </div>
-    )
-  }
-
+  const props = { data, isDefaultPortfolio }
+  const relations = { activeHover, onRelationChange: setActiveHover }
   return (
-    <div className="cinematic-ambient relative flex min-h-screen flex-col text-foreground">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-border/20" />
-      
-      <NavBar
-        data={data}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        isVisible={navVisible}
-        isDefaultPortfolio={isDefaultPortfolio}
-        onShow={() => setNavVisible(true)}
-        onHide={() => {
-          if (window.scrollY >= 24) setNavVisible(false)
-        }}
-      />
-
-      <main className="relative mx-auto flex w-full max-w-7xl flex-col gap-12 px-4 pb-20 pt-32 sm:px-6 lg:gap-16 lg:px-8">
-        {memoizedHero}
-        {memoizedAbout}
-        {memoizedWork}
-        
-        <ExperienceSection
-          data={data}
-          activeHover={activeHover}
-          onRelationChange={setActiveHover}
-        />
-        <ComponentShowcase
-          data={data}
-          activeHover={activeHover}
-          onRelationChange={setActiveHover}
-        />
-        
-        {memoizedContact}
+    <div className={`folio ${isDefaultPortfolio ? 'personal' : ''}`} id="top">
+      <NavBar {...props} theme={theme} onToggleTheme={toggleTheme} />
+      <main>
+        <HeroSection {...props} />
+        <WorkSection {...props} />
+        <AboutSection {...props} />
+        <ExperienceSection {...props} {...relations} />
+        <ComponentShowcase {...props} {...relations} />
+        <ContactSection {...props} />
       </main>
-
-      {memoizedFooter}
-      <Toaster position="bottom-right" theme={theme === "dark" ? "dark" : "light"} />
+      <Footer data={data} />
+      <Toaster position="bottom-right" theme={theme} />
     </div>
   )
 }
 
 function PublicPortfolioView({ token, index = 1 }) {
   const dispatch = useDispatch()
-  const { data, loading } = useSelector(selectPublicPortfolio)
-  const isDefaultPortfolio = !token && Number(index) === 1
-
+  const { data, error, requestKey } = useSelector(selectPublicPortfolio)
+  const isDefaultPortfolio = !token && index === 1
+  const key = getPublicPortfolioKey({ token, index })
   useEffect(() => {
     dispatch(loadPublicPortfolio({ token, index }))
-      .unwrap()
-      .catch((error) => {
-        console.error("Portfolio Load Error:", error)
-      })
   }, [dispatch, index, token])
 
-  if (loading || !data) {
-    return (
-      <div className="cinematic-ambient flex h-screen w-full items-center justify-center text-foreground px-4">
-        <div className="flex flex-col items-center gap-6 text-center">
-          <div className="relative flex items-center justify-center">
-            {/* DeepMind Style Loader Glow */}
-            <div className="absolute h-24 w-24 rounded-full bg-primary/20 blur-[40px]" />
-            <Loader2 className="relative size-10 animate-spin text-primary" />
-          </div>
-          <div className="space-y-2">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
-              Loading Portfolio
-            </p>
-            <p className="text-sm font-light text-muted-foreground">Preparing the showcase experience.</p>
-            <p className="text-xs font-light text-muted-foreground/50">First load can take up to 30s due to server spin-up.</p>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  return <PortfolioShell data={data} isDefaultPortfolio={isDefaultPortfolio} />
+  const current = requestKey === key
+  const portfolio = current && data ? data : isDefaultPortfolio ? snapshot : null
+  if (portfolio?.isEnabled === false) return <div className="grid min-h-screen place-items-center">This portfolio is private.</div>
+  if (portfolio) return <PortfolioShell key={key} data={portfolio} isDefaultPortfolio={isDefaultPortfolio} />
+  if (current && error) return (
+    <div role="alert" className="grid min-h-screen place-content-center gap-5 px-6 text-center">
+      <h1 className="text-3xl font-semibold">Portfolio unavailable</h1>
+      <p>Check the link or try again in a moment.</p>
+      <button className="rounded-xl bg-primary p-3 text-primary-foreground" onClick={() => dispatch(loadPublicPortfolio({ token, index }))}>Try again</button>
+      <Link to="/home">Portfolio Builder</Link>
+    </div>
+  )
+  return <PageFallback label="Loading portfolio…" />
 }
 
 function DefaultPortfolioRoute() {
@@ -295,7 +182,7 @@ function AppRouter() {
         <Route path="/portfolio/:token/:index" element={<SharedPortfolioRoute />} />
 
         <Route element={<BaseLayout />}>
-          <Route path="/login" element={withPageSuspense(<LoginPage />, "Loading login")} />
+          <Route path="/login" element={withPageSuspense(<GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID || ""}><LoginPage /></GoogleOAuthProvider>, "Loading login")} />
           <Route path="/terms" element={withPageSuspense(<Terms />, "Loading terms")} />
           <Route path="/privacy" element={withPageSuspense(<Privacy />, "Loading privacy")} />
         </Route>
@@ -316,9 +203,5 @@ function AppRouter() {
 }
 
 export default function App() {
-  return (
-    <GoogleProviderWrapper>
-      <AppRouter />
-    </GoogleProviderWrapper>
-  )
+  return <AppRouter />
 }

@@ -5,7 +5,7 @@ import {
   togglePortfolioVisibility,
 } from "@/helper/functions"
 
-const getPublicPortfolioKey = ({ token = null, index = 1 } = {}) => `${token || "default"}:${Number(index) || 1}`
+export const getPublicPortfolioKey = ({ token = null, index = 1 } = {}) => JSON.stringify([token, Number(index)])
 const hasOrderIndex = (portfolio, orderIndex) => Number(portfolio.order_index) === Number(orderIndex)
 
 const initialState = {

@@ -1,0 +1,443 @@
+{
+  "new_order_index": 1,
+  "is_enabled": true,
+  "personalInfo": {
+    "name": "Soham Dutta",
+    "shortName": "sohadutt",
+    "title": "Full-stack Product Developer",
+    "subtitle": "JavaScript, Python, Django, React",
+    "location": "India",
+    "email": "sohadutt@outlook.com",
+    "github": "https://github.com/sohadutt",
+    "linkedin": "https://linkedin.com/in/sohadutt",
+    "profilePicture": "https://b3usjbhr3yksxqgy.public.blob.vercel-storage.com/profile_pics/usohadutt_908872.webp",
+    "resumeUrl": "https://b3usjbhr3yksxqgy.public.blob.vercel-storage.com/resumes/resume_sohadutt_1_bec0d9.pdf"
+  },
+  "navigationLinks": [
+    {
+      "label": "About",
+      "href": "#about",
+      "icon": "Link2"
+    },
+    {
+      "label": "Projects",
+      "href": "#projects",
+      "icon": "Link2"
+    },
+    {
+      "label": "Experience",
+      "href": "#experience",
+      "icon": "Link2"
+    },
+    {
+      "label": "Skills",
+      "href": "#components",
+      "icon": "Link2"
+    },
+    {
+      "label": "Contact",
+      "href": "#contact",
+      "icon": "Link2"
+    }
+  ],
+  "heroContent": {
+    "eyebrow": "Soham Dutta",
+    "title": "Backend-focused full-stack developer building reliable systems and polished frontend experiences.",
+    "description": "I specialize in Django, Python automation, PostgreSQL, REST APIs, React, and Tailwind CSS. I focus on secure configuration tooling, reusable UI architectures, and engineering solutions that remove manual friction for product teams."
+  },
+  "heroActions": {
+    "primary": {
+      "href": "#projects",
+      "label": "View Projects"
+    },
+    "secondary": {
+      "href": "https://github.com/sohadutt",
+      "label": "GitHub"
+    }
+  },
+  "heroMetrics": [
+    {
+      "value": "2024",
+      "label": "started backend and config automation work at Imagine.io",
+      "icon": "Sparkles"
+    },
+    {
+      "value": "70%",
+      "label": "reduction in routine config updates through automated workflows",
+      "icon": "Sparkles"
+    },
+    {
+      "value": "3",
+      "label": "core tracks across backend, frontend, and production deployments",
+      "icon": "Sparkles"
+    }
+  ],
+  "heroFocus": {
+    "areas": [
+      {
+        "icon": "Sparkles",
+        "label": "Backend systems",
+        "value": 78
+      },
+      {
+        "icon": "Sparkles",
+        "label": "Frontend delivery",
+        "value": 92
+      },
+      {
+        "icon": "Sparkles",
+        "label": "Workflow thinking",
+        "value": 64
+      }
+    ],
+    "title": "Automation + product delivery",
+    "eyebrow": "Current focus"
+  },
+  "heroBadges": [
+    {
+      "label": "Full-stack"
+    },
+    {
+      "label": "Product-minded"
+    }
+  ],
+  "heroHighlights": [
+    {
+      "icon": "FileText",
+      "title": "Backend systems",
+      "description": "Building scalable logic with Django, robust APIs, and secure automation workflows."
+    },
+    {
+      "icon": "FileText",
+      "title": "Frontend delivery",
+      "description": "Crafting responsive, accessible UI systems using React and Tailwind CSS."
+    }
+  ],
+  "aboutContent": {
+    "title": "Driven by engineering excellence and efficient workflows.",
+    "description": "With a strong foundation in backend architecture and frontend development, I bridge the gap between data and user experience. At Imagine.io, I streamlined configuration management, while at Board & Benchers, I delivered dynamic React interfaces. My background brings a production-first mindset to software development, prioritizing technical quality, automation, and seamless deployments."
+  },
+  "skillGroups": [
+    {
+      "title": "Backend & APIs",
+      "description": "Developing robust Django services, secure administrative tooling, and API-driven automation for large-scale production environments.",
+      "items": [
+        "Python",
+        "Django",
+        "Node JS",
+        "REST APIs",
+        "Automation scripts"
+      ],
+      "icon": "Sparkles"
+    },
+    {
+      "title": "Data & Infra",
+      "description": "Ensuring system reliability through optimized data handling, continuous integration, and operational best practices.",
+      "items": [
+        "PostgreSQL",
+        "MongoDB",
+        "AWS",
+        "Jenkins",
+        "Linux"
+      ],
+      "icon": "Sparkles"
+    },
+    {
+      "title": "Frontend & Product",
+      "description": "Translating complex product requirements into reusable, responsive interfaces with a focus on consistent user experiences.",
+      "items": [
+        "React",
+        "Tailwind CSS",
+        "Angular",
+        "Figma",
+        "Git"
+      ],
+      "icon": "Sparkles"
+    }
+  ],
+  "projects": [
+    {
+      "title": "Internal Config Management Tool",
+      "eyebrow": "Backend automation",
+      "description": "Developed custom Django management commands and Python API scripts to secure configuration management, eliminating direct database manipulation and improving production safety.",
+      "stack": [
+        "Django",
+        "Python",
+        "REST APIs"
+      ],
+      "stat": "70% fewer routine config requests",
+      "href": "",
+      "ctaLabel": "",
+      "icon": "Globe"
+    },
+    {
+      "title": "Custom Product Configurator Platform",
+      "eyebrow": "Config systems",
+      "description": "Engineered scalable configuration logic utilizing structured JSON and Excel schemas for enterprise deployments, coordinating QA to ensure zero-downtime releases.",
+      "stack": [
+        "JSON schemas",
+        "Excel workflows",
+        "CI/CD"
+      ],
+      "stat": "Multi-client rollout",
+      "href": "https://www.dropbox.com/scl/fo/qzdz1g5q9sbmqntoubd4q/AJ06ESBD6Lm_r7jNwG386ns?rlkey=iam1l1rem4t6p1y9kz5jbg0g1&e=3&st=wiguoakn&dl=0",
+      "ctaLabel": "",
+      "icon": "Globe"
+    },
+    {
+      "title": "Board & Benchers Frontend Work",
+      "eyebrow": "Frontend delivery",
+      "description": "Designed and implemented reusable React and Tailwind CSS components, seamlessly integrating complex backend APIs to deliver highly responsive cross-device interfaces.",
+      "stack": [
+        "React",
+        "Tailwind CSS",
+        "API integration"
+      ],
+      "stat": "Modular UI architecture",
+      "href": "",
+      "ctaLabel": "",
+      "icon": "Globe"
+    },
+    {
+      "title": "3D/2D Floor Planner Platform",
+      "eyebrow": "Web App",
+      "description": "Extended the open-source Blueprint3D platform into a customised 3D configuration application by developing a custom backend and enhancing the existing frontend. Built APIs and business logic for authentication, user-specific data management, and application workflows, then integrated them with the frontend. Added login and authentication flows, application-specific features, UI improvements, and responsive layouts to deliver a more complete and production-ready application.",
+      "stack": [
+        "React",
+        "Django",
+        "Vercel blob",
+        "Render",
+        "Tailwind CSS",
+        "Bluepring 3D"
+      ],
+      "stat": "Fully Scalable Backend",
+      "href": "https://github.com/sohadutt/plot-gen",
+      "ctaLabel": "View Public Frontend",
+      "icon": "box"
+    }
+  ],
+  "experience": [
+    {
+      "period": "03.2024 - Present",
+      "title": "Associate - UI Design & Config Automation",
+      "company": "Imagine.io | Delhi, India",
+      "relation": "automation",
+      "summary": "Architected Django management commands for secure database updates and automated product workflows via Python scripts and REST APIs.",
+      "highlights": [
+        "Replaced direct database edits with safe, controlled Django command workflows.",
+        "Integrated REST automation and PostgreSQL validation into a singular, repeatable pipeline.",
+        "Significantly mitigated operational risk while accelerating product team velocity."
+      ],
+      "relatedComponents": [],
+      "icon": "User"
+    },
+    {
+      "period": "07.2025 - 09.2025",
+      "title": "Frontend Developer",
+      "company": "Board & Benchers | Delhi, India",
+      "relation": "frontend",
+      "summary": "Led the development of a reusable UI component library with React and Tailwind CSS, connecting backend capabilities to polished user interfaces.",
+      "highlights": [
+        "Established a scalable component architecture to replace fragmented screen developments.",
+        "Enhanced responsive behaviors and API feedback states for multi-device workflows.",
+        "Translated complex backend data into intuitive, dependable client-side interactions."
+      ],
+      "relatedComponents": [],
+      "icon": "User"
+    },
+    {
+      "period": "2023 - 2024",
+      "title": "Technical VFX Artist",
+      "company": "Whizzy Entertainment Studios | Gujarat, India",
+      "relation": "workflow",
+      "summary": "Designed reusable production pipelines and templates, driving cross-team collaboration to accelerate delivery without compromising technical standards.",
+      "highlights": [
+        "Instilled a pipeline-first approach emphasizing repeatability and naming consistency.",
+        "Coordinated across technical and creative teams to meet strict delivery deadlines.",
+        "Adapted strict production QA disciplines into modern software engineering practices."
+      ],
+      "relatedComponents": [],
+      "icon": "User"
+    }
+  ],
+  "showcaseCategories": [
+    {
+      "title": "Frontend Engineering (React & Figma)",
+      "icon": "monitor",
+      "relation": "Frontend",
+      "preview": "Specializing in translating high-fidelity Figma designs into clean, responsive React applications. I bridge the gap between design systems and component-driven architecture, ensuring pixel-perfect UI execution and seamless user experiences.",
+      "items": [
+        "React",
+        "Figma",
+        "Frontend",
+        "Web Development",
+        "UI",
+        "UX",
+        "Web Design",
+        "JavaScript",
+        "Component Design",
+        "Responsive Design",
+        "Design Systems",
+        "Frontend Development",
+        "UI Engineering"
+      ]
+    },
+    {
+      "title": "Automation & Feedback-Driven Client Management",
+      "icon": "LayoutPanelTop",
+      "relation": "Management",
+      "preview": "Streamlining the product lifecycle through automated workflows and iterative feedback loops. I specialize in optimizing client management and accelerating product delivery by implementing efficient backend processes, automated tracking systems, and data-driven communication pipelines.",
+      "items": [
+        "Automation",
+        "Client Management",
+        "Product Delivery",
+        "Workflow Optimization",
+        "Feedback Loops",
+        "Operations",
+        "Agile",
+        "Backend Systems"
+      ]
+    },
+    {
+      "title": "Backend Systems, Automation & Cloud Architecture (Python & Django)",
+      "icon": "Workflow",
+      "relation": "Backend",
+      "preview": "Designing resilient backend infrastructures and automated workflows leveraging Python and Django. Expert in deploying scalable data models, optimizing complex forms, and architecting cloud solutions across AWS and Azure to ensure secure, high-availability product delivery.",
+      "items": [
+        "Python",
+        "Django",
+        "Backend Development",
+        "Automation",
+        "AWS",
+        "Azure",
+        "Cloud Architecture",
+        "Data Management",
+        "Workflows",
+        "Serverless",
+        "DevOps"
+      ]
+    }
+  ],
+  "featuredModules": [
+    {
+      "title": "Config automation",
+      "icon": "Database",
+      "relation": "automation",
+      "body": "Showcasing backend expertise with Django management commands, database integrity, and production-grade automation workflows.",
+      "details": "Emphasizes the use of data-heavy components and secure review patterns required for enterprise configuration management."
+    },
+    {
+      "title": "Frontend delivery",
+      "icon": "FolderGit2",
+      "relation": "frontend",
+      "body": "Demonstrating high-performance React and Tailwind CSS implementation within a clean, modular single-page application.",
+      "details": "Highlights advanced navigation systems and layout patterns that reflect modern UI/UX delivery standards."
+    },
+    {
+      "title": "Cross-functional workflow",
+      "icon": "MessageSquareQuote",
+      "relation": "workflow",
+      "body": "Connecting backend architecture, frontend implementation, and QA processes into a cohesive, production-ready narrative.",
+      "details": "Focuses on state management, team coordination, and the visual delivery cues essential for cross-discipline engineering."
+    },
+    {
+      "title": "Scalable portfolio system",
+      "icon": "Blocks",
+      "relation": "portfolio-system",
+      "body": "A comprehensive, dynamic component architecture designed to easily scale and adapt to new features.",
+      "details": "Maintains isolated, focused modules to ensure high performance and seamless interactive hover states."
+    }
+  ],
+  "contactMethods": [
+    {
+      "label": "Email",
+      "value": "sohadutt@outlook.com",
+      "href": "mailto:sohadutt@outlook.com",
+      "icon": "Mail"
+    },
+    {
+      "label": "GitHub",
+      "value": "github.com/sohadutt",
+      "href": "https://github.com/sohadutt",
+      "icon": "FolderGit2"
+    },
+    {
+      "label": "LinkedIn",
+      "value": "linkedin.com/in/sohadutt",
+      "href": "https://linkedin.com/in/sohadutt",
+      "icon": "Globe"
+    },
+    {
+      "label": "Current Role",
+      "value": "Associate - UI Design & Config Automation",
+      "href": "#experience",
+      "icon": "BriefcaseBusiness"
+    },
+    {
+      "label": "Core Focus",
+      "value": "Django, automation, APIs, and React UI",
+      "href": "#projects",
+      "icon": "Code2"
+    }
+  ],
+  "footerLinks": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/sohadutt",
+      "icon": "Globe"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://linkedin.com/in/sohadutt",
+      "icon": "Globe"
+    },
+    {
+      "label": "Projects",
+      "href": "#projects",
+      "icon": "Globe"
+    },
+    {
+      "label": "Contact",
+      "href": "#contact",
+      "icon": "Globe"
+    }
+  ],
+  "statusPills": [
+    {
+      "label": "Backend and config automation",
+      "icon": "ArrowUpRight"
+    },
+    {
+      "label": "React and Tailwind delivery",
+      "icon": "Component"
+    }
+  ],
+  "sectionCopy": {
+    "contact": {
+      "title": "Let's build reliable, product-focused systems together.",
+      "eyebrow": "Contact",
+      "description": "Available for roles and collaborations centered around Django, API architecture, and modern React development."
+    },
+    "projects": {
+      "title": "Selected technical projects and engineering outcomes.",
+      "eyebrow": "Projects",
+      "description": "A showcase of recent work focusing on secure configuration tooling, reliable deployments, and scalable UI architectures."
+    },
+    "components": {
+      "title": "Skills i have acquired",
+      "eyebrow": "Skill Tags",
+      "description": "An overview of the skills and knowledge that power my frontend and backend applications and interactive workflows."
+    },
+    "experience": {
+      "title": "A timeline of engineering, automation, and production roles.",
+      "eyebrow": "Experience",
+      "description": "Professional history spanning backend systems architecture, frontend application development, and workflow optimization."
+    }
+  },
+  "pageCopy": {
+    "loadingTitle": "Loading portfolio",
+    "loadingDescription": "Preparing the showcase experience."
+  },
+  "tier": 2,
+  "themeMode": 3
+}

@@ -145,10 +145,8 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
   const [resumeFile, setResumeFile] = useState(null)
   const [formData, setFormData] = useState(() => initialFormState(portfolioIndex))
 
-  const loadPortfolioData = useCallback(async () => {
-    try {
-      setLoading(true)
-      const portfolioListResponse = await fetchDashboardPortfolios()
+  const loadPortfolioData = useCallback(() => {
+    return fetchDashboardPortfolios().then(async portfolioListResponse => {
       const existingPortfolio = (portfolioListResponse?.portfolios || []).find(
         (item) => Number(item.order_index) === Number(portfolioIndex)
       )
@@ -242,11 +240,9 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
           })),
         }))
       }
-    } catch (error) {
+    }).catch(error => {
       toast.error(error.message || "Failed to load portfolio data.")
-    } finally {
-      setLoading(false)
-    }
+    }).finally(() => setLoading(false))
   }, [portfolioIndex])
 
   useEffect(() => {
@@ -391,7 +387,8 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
         await uploadResumeFile(resumeFile, portfolioIndex)
         toast.success("Resume uploaded securely!", { id: "resume-upload" })
         setResumeFile(null)
-        loadPortfolioData()
+        setLoading(true)
+        await loadPortfolioData()
       } else {
         toast.success(isNewPortfolio ? "Portfolio created successfully" : "Portfolio updated successfully")
       }

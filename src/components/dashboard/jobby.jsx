@@ -30,16 +30,6 @@ const Jobby = () => {
     // Modal State
     const [selectedJob, setSelectedJob] = useState(null);
 
-    useEffect(() => {
-        checkUserStatus();
-    }, []);
-
-    useEffect(() => {
-        if (isPremium) {
-            loadJobs();
-        }
-    }, [isPremium, activeTab, pagination.page, siteName, minScore]);
-
     // Prevent body scroll when modal is open
     useEffect(() => {
         if (selectedJob) {
@@ -52,22 +42,30 @@ const Jobby = () => {
         };
     }, [selectedJob]);
 
-    const checkUserStatus = async () => {
+    useEffect(() => {
+      let current = true;
+      async function checkUserStatus() {
         try {
-            setLoading(true);
             const userProfile = await getUserProfile();
             const creditData = await fetchJobbyCredits();
             
+            if (!current) return;
             setCredits(creditData.job_analysis_limit || 0);
             setIsPremium(userProfile?.tier > 0 || userProfile?.is_premium === true); 
         } catch (error) {
             console.error("Failed to fetch user status", error);
         } finally {
-            setLoading(false);
+            if (current) setLoading(false);
         }
-    };
+      }
+      checkUserStatus();
+      return () => { current = false };
+    }, []);
 
-    const loadJobs = async () => {
+    useEffect(() => {
+      if (!isPremium) return;
+      let current = true;
+      async function loadJobs() {
         try {
             setLoading(true);
             const params = { page: pagination.page };
@@ -81,6 +79,7 @@ const Jobby = () => {
                 data = await fetchAllJobs(params);
             }
             
+            if (!current) return;
             setJobs(data.results || []);
             
             const PAGE_SIZE = 20;
@@ -95,9 +94,12 @@ const Jobby = () => {
         } catch (error) {
             console.error("Failed to load jobs", error);
         } finally {
-            setLoading(false);
+            if (current) setLoading(false);
         }
-    };
+      }
+      const timer = setTimeout(loadJobs, 200);
+      return () => { current = false; clearTimeout(timer) };
+    }, [isPremium, activeTab, pagination.page, siteName, minScore]);
 
     const handleRunPipeline = async () => {
         if (!siteName) return alert("Please enter a site name (e.g., deloitte) in the filter first to run the pipeline.");
@@ -277,7 +279,7 @@ const Jobby = () => {
         );
     };
 
-    if (loading && !jobs.length) {
+    if (loading && !isPremium) {
         return (
             <div className="flex h-[60vh] w-full flex-col items-center justify-center gap-6 text-center">
                 <div className="relative flex items-center justify-center">
@@ -411,7 +413,7 @@ const Jobby = () => {
                         type="text" 
                         placeholder="Site Name (e.g. deloitte)" 
                         value={siteName}
-                        onChange={(e) => setSiteName(e.target.value)}
+                        onChange={(e) => { setSiteName(e.target.value); setPagination(prev => ({ ...prev, page: 1 })) }}
                         className="w-full flex-1 rounded-xl border border-border/40 bg-card/40 px-4 py-2.5 text-sm font-light text-foreground outline-none transition-all duration-300 placeholder:text-muted-foreground focus:border-primary/50 focus:bg-card/60 focus:ring-1 focus:ring-primary/50 sm:w-48 sm:flex-none"
                     />
                     {activeTab === 'matched' && (

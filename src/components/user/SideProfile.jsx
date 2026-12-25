@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from "react"
+import { useState, useRef } from "react"
 import { 
   Sidebar, SidebarContent, SidebarFooter, SidebarHeader, 
   SidebarGroup, SidebarGroupLabel, SidebarGroupContent 
@@ -25,13 +25,13 @@ import { toast } from "sonner"
 import { updateUserProfile, logoutUser, toggleShareStatus, TIER_MAP, THEME_MAP } from "@/helper/functions" 
 import { Save, User, Check, Camera, Copy, LogOut, Loader2 } from "lucide-react"
 
-import ReactCrop, { centerCrop, makeAspectCrop } from 'react-image-crop'
+import { ReactCrop, centerCrop, makeAspectCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 
 // Shared Cinematic Input Style
 const sidebarInputClass = "h-10 rounded-xl border-border/40 bg-background/40 px-3 text-sm font-light backdrop-blur-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:border-primary/50 focus-visible:ring-1 focus-visible:ring-primary/30 shadow-none"
 
-export function SideProfile({ profileData }) {
+export function SideProfile({ profileData, onSaved }) {
   const [formData, setFormData] = useState(profileData || {})
   const [loading, setLoading] = useState(false)
   
@@ -44,18 +44,10 @@ export function SideProfile({ profileData }) {
   const [newImageFile, setNewImageFile] = useState(null) 
   const [previewImage, setPreviewImage] = useState(null) 
 
-  useEffect(() => {
-    if (profileData) setFormData(profileData)
-  }, [profileData])
-
-  const isDirty = useMemo(() => {
-    return JSON.stringify(formData) !== JSON.stringify(profileData) || newImageFile !== null
-  }, [formData, profileData, newImageFile])
-
-  const initials = useMemo(() => {
-    if (!formData?.username) return <User className="size-4" />
-    return formData.username.slice(0, 2).toUpperCase()
-  }, [formData?.username])
+  const isDirty = newImageFile !== null || ['first_name', 'last_name', 'theme_mode'].some(
+    key => String(formData[key] ?? '') !== String(profileData?.[key] ?? '')
+  )
+  const initials = formData.username ? formData.username.slice(0, 2).toUpperCase() : <User className="size-4" />
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -77,7 +69,7 @@ export function SideProfile({ profileData }) {
         enable_share_token: response.enable_share_token,
         share_token: response.share_token ?? prev?.share_token,
       }))
-      toast.success(response.enable_share_token ? "Access protocol enabled" : "Access restricted")
+      toast.success(response.enable_share_token ? "Sharing enabled" : "Sharing disabled")
     } catch (error) {
       setFormData((prev) => ({
         ...prev,
@@ -92,7 +84,7 @@ export function SideProfile({ profileData }) {
     if (!formData?.share_token) return
     const link = `${window.location.origin}/portfolio/${formData.share_token}`
     await navigator.clipboard.writeText(link)
-    toast.success("Link indexed to clipboard")
+    toast.success("Link copied")
   }
 
   const handleFileSelect = async (e) => {
@@ -188,7 +180,8 @@ export function SideProfile({ profileData }) {
         profile_picture: updatedProfile?.profile_picture ?? prev.profile_picture,
         theme_mode: updatedProfile?.theme_mode ?? prev.theme_mode,
       }))
-      toast.success("Profile sync complete")
+      onSaved?.({ ...formData, ...updatedProfile })
+      toast.success("Profile saved")
       setNewImageFile(null) 
     } catch (error) {
       toast.error(error.message || "Sync failed")
@@ -200,7 +193,7 @@ export function SideProfile({ profileData }) {
   const handleLogout = async () => {
     try {
       await logoutUser()
-      toast.success("Terminal session ended")
+      toast.success("Signed out")
       window.location.href = "/login"
     } catch {
       toast.error("Termination failed")

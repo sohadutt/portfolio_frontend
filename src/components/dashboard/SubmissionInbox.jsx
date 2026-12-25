@@ -22,24 +22,25 @@ export default function SubmissionInbox() {
   const [count, setCount] = useState(0)
   const [updatingId, setUpdatingId] = useState(null)
 
-  const loadSubmissions = useCallback(async (nextPage = page) => {
-    setLoading(true)
-    try {
-      const response = await fetchSubmissions(nextPage)
+  const loadSubmissions = useCallback((nextPage = 1) => {
+    return fetchSubmissions(nextPage).then(response => {
       const results = response?.results || response?.submissions || []
       const totalCount = response?.count || results.length
-      const pageSize = results.length || 10
+      const pageSize = response?.page_size || results.length || 10
 
       setSubmissions(results)
       setPage(nextPage)
       setCount(totalCount)
-      setPageCount(Math.max(1, Math.ceil(totalCount / pageSize)))
-    } catch (error) {
+      if (nextPage === 1) setPageCount(Math.max(1, Math.ceil(totalCount / pageSize)))
+    }).catch(error => {
       toast.error(error.message || "Failed to load submissions")
-    } finally {
-      setLoading(false)
-    }
-  }, [page])
+    }).finally(() => setLoading(false))
+  }, [])
+
+  function changePage(nextPage) {
+    setLoading(true)
+    loadSubmissions(nextPage)
+  }
 
   useEffect(() => {
     loadSubmissions(1)
@@ -118,7 +119,7 @@ export default function SubmissionInbox() {
         <Button 
           variant="outline" 
           className="relative z-10 h-12 w-full rounded-full border-border/50 bg-card/30 px-6 font-medium backdrop-blur-sm transition-all duration-500 hover:border-primary/40 hover:bg-card/60 hover:text-primary lg:w-auto" 
-          onClick={() => loadSubmissions(page)}
+          onClick={() => changePage(page)}
         >
           <RefreshCw className="mr-2.5 size-4" />
           Refresh inbox
@@ -233,7 +234,7 @@ export default function SubmissionInbox() {
             className="h-11 rounded-full px-6 font-medium transition-transform duration-300 hover:scale-[1.02] border-border/50 bg-card/30 shadow-none" 
             variant="outline" 
             disabled={page <= 1} 
-            onClick={() => loadSubmissions(page - 1)}
+            onClick={() => changePage(page - 1)}
           >
             Previous
           </Button>
@@ -241,7 +242,7 @@ export default function SubmissionInbox() {
             className="h-11 rounded-full px-6 font-medium transition-transform duration-300 hover:scale-[1.02] border-border/50 bg-card/30 shadow-none" 
             variant="outline" 
             disabled={page >= pageCount} 
-            onClick={() => loadSubmissions(page + 1)}
+            onClick={() => changePage(page + 1)}
           >
             Next
           </Button>

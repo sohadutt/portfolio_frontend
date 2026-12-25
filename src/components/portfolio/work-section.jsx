@@ -1,167 +1,92 @@
-import { useState, createElement } from 'react'
-import { ArrowUpRight, ChevronRight } from 'lucide-react'
-import { FaGithub } from "react-icons/fa";
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { SectionHeader } from '@/components/portfolio/section-header'
-import { resolveIcon } from '@/helper/functions'
+import { useRef, useState, useEffect } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog'
+import { SectionHeader } from './section-header'
+import snapshot from '@/helper/default-portfolio.json'
 
-const portfolioBuilderProject = {
-  title: 'Portfolio Builder',
-  eyebrow: 'Web App',
-  description:
-    'This portfolio is powered by the builder behind it, with a dashboard for editing projects, experience, links, themes, and public portfolio variations.',
-  stack: ['React', 'Vite', 'Dashboard CMS'],
-  stat: 'Live builder',
-  github: 'https://github.com/sohadutt/portfolio_backend',
-  href: '/home',
-  ctaLabel: 'Make yours now',
-  icon: 'Blocks'
+const builder = {
+  title: 'Portfolio Builder', eyebrow: 'Web app',
+  description: 'The builder behind this portfolio lets you edit projects, experience, links and themes, then publish multiple versions of your portfolio.',
+  stack: ['React', 'Vite', 'Dashboard CMS'], github: 'https://github.com/sohadutt/portfolio_backend',
+  href: '/home', ctaLabel: 'Make your portfolio',
 }
 
-export function WorkSection({ data = {}, isScrolling, isDefaultPortfolio = false }) {
-  const [activeProject, setActiveProject] = useState(null)
-  
-  const sectionCopy = data.sectionCopy || data.section_copy || {}
-  const projectsCopy = sectionCopy.projects || {}
-  
-  const rawProjects = data.projects || []
-  const apiProjects = Array.isArray(rawProjects) 
-    ? rawProjects 
-    : (Array.isArray(rawProjects.results) ? rawProjects.results : [])
+function Project({ project, index, isDefaultPortfolio }) {
+  const art = project === builder ? 4 : snapshot.projects.findIndex(item => item.title === project.title)
+  const cover = isDefaultPortfolio && art >= 0 ? art : [1,3][index % 2]
+  const { title, eyebrow, description, stack, href, github, stat } = project
+  return <article className="project">
+    <Dialog>
+      <DialogTrigger className="group block w-full text-left">
+        <div className="cover">
+          <img alt="" loading="lazy" width="900" height="510" src={project.imageUrl || `/assets/project-${cover}.webp`} />
+        </div>
+        <div className="flex items-start justify-between gap-3 pt-5">
+          <div>
+            <p className="overline mb-2">{eyebrow}</p>
+            <h3>{title}</h3>
+          </div>
+          <span className="round-action"><Plus size={17}/></span>
+        </div>
+      </DialogTrigger>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+        <p className="overline">{eyebrow}</p>
+        <DialogTitle className="text-2xl tracking-tight">{title}</DialogTitle>
+        <DialogDescription className="text-base leading-relaxed">{description}</DialogDescription>
+        {stat && <p className="font-medium">{stat}</p>}
+        <div className="tags">{Array.isArray(stack) && stack.map(item => <span key={item}>{item}</span>)}</div>
+        <div className="flex flex-wrap gap-4">
+          {href && <a className="ink-button" href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">{project.ctaLabel || project.cta_label || 'Open project'} <ArrowUpRight size={16}/></a>}
+          {github && <a className="ink-button outline-action" href={github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16}/></a>}
+        </div>
+      </DialogContent>
+    </Dialog>
+  </article>
+}
 
-  const projects = isDefaultPortfolio
-    ? [...apiProjects, portfolioBuilderProject]
-    : apiProjects
-
-  return (
-    <section id="projects" className="space-y-10 sm:space-y-12">
-      <SectionHeader
-        eyebrow={projectsCopy.eyebrow || "Projects"}
-        title={projectsCopy.title || "Selected technical projects and engineering outcomes."}
-        description={projectsCopy.description || "A showcase of recent work focusing on secure configuration tooling, reliable deployments, and scalable UI architectures."}
-      />
-
-      <div className="grid gap-6 sm:gap-8 lg:grid-cols-3">
-        {projects.map((project, index) => {
-          const isFeatured = index === 0 && activeProject === null
-          const isActive = activeProject === index
-          const safeStack = Array.isArray(project.stack) ? project.stack : []
-
-          const IconComponent = resolveIcon(project.icon || project.icon_name || "Globe")
-          const ctaText = project.ctaLabel || project.cta_label || 'Explore'
-
-          return (
-            <article
-              key={project.title || index}
-              className={`cinematic-panel-hover group relative flex flex-col rounded-[2rem] border p-6 sm:p-8 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                isActive || isFeatured
-                  ? 'border-primary/40 bg-primary/10 shadow-lg'
-                  : `border-border/30 bg-card/20 backdrop-blur-md ${isScrolling ? '' : 'hover:border-primary/30 hover:bg-card/40'}`
-              }`}
-              onMouseEnter={() => !isScrolling && setActiveProject(index)}
-              onMouseLeave={() => !isScrolling && setActiveProject(null)}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className={`flex items-center gap-2.5 min-w-0 transition-colors duration-500 ${
-                    isActive || isFeatured ? 'text-primary' : 'text-muted-foreground'
-                  }`}>
-                  {createElement(IconComponent, { className: "size-5 shrink-0" })}
-                  <p className="truncate text-xs font-semibold uppercase tracking-wider">
-                    {project.eyebrow}
-                  </p>
-                </div>
-
-                <span
-                  className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-500 border ${
-                    isActive || isFeatured
-                      ? 'border-primary/30 bg-primary/20 text-primary shadow-lg'
-                      : 'border-border/40 bg-card/40 text-muted-foreground'
-                  }`}
-                >
-                  {project.stat}
-                </span>
-              </div>
-
-              <h3 className="mt-6 text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-                {project.title}
-              </h3>
-
-              <p
-                className={`mt-4 flex-1 text-base font-light leading-[1.7] transition-colors duration-500 ${
-                  isActive || isFeatured ? 'text-foreground/90' : 'text-muted-foreground'
-                }`}
-              >
-                {project.description}
-              </p>
-
-              <div className="mt-6 flex flex-wrap gap-2.5 sm:mt-8">
-                {safeStack.map((item, itemIdx) => (
-                  <span
-                    key={`${item}-${itemIdx}`}
-                    className={`inline-flex rounded-md px-3 py-1.5 text-xs font-light transition-colors duration-500 border ${
-                      isActive || isFeatured
-                        ? 'border-primary/30 bg-primary/5 text-primary'
-                        : 'border-border/40 bg-card/30 text-muted-foreground'
-                    }`}
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-
-              {project.github && (
-                <div className="mt-6 flex">
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`group/github inline-flex items-center gap-1.5 text-xs font-medium transition-colors duration-300 ${
-                      isActive || isFeatured
-                        ? 'text-foreground/80 hover:text-primary'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    <FaGithub className="size-4 transition-transform group-hover/github:scale-110" />
-                    <span>Show on GitHub</span>
-                  </a>
-                </div>
-              )}
-
-              <div className="mt-8 flex items-center justify-between border-t border-border/30 pt-6">
-                <Button
-                  asChild
-                  variant={isActive || isFeatured ? 'default' : 'outline'}
-                  size="lg"
-                  className={`rounded-full font-semibold shadow-md transition-all duration-500 sm:h-11 sm:px-6 ${
-                    isActive || isFeatured
-                      ? 'hover:scale-[1.02] hover:shadow-lg'
-                      : 'border-border/50 bg-card/30 hover:bg-card/60 hover:shadow-md'
-                  }`}
-                >
-                  <a href={project.href || '#contact'} target={project.href?.startsWith('http') ? '_blank' : '_self'}>
-                    {ctaText}
-                    <ChevronRight className="ml-1.5 size-4" />
-                  </a>
-                </Button>
-
-                <a
-                  href={project.href || '#contact'}
-                  target={project.href?.startsWith('http') ? '_blank' : '_self'}
-                  aria-label={`Open ${project.title}`}
-                  className="group-hover:scale-110 p-2 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:p-0"
-                >
-                  <ArrowUpRight
-                    className={`size-6 transition-colors duration-500 ${
-                      isActive || isFeatured ? 'text-primary' : 'text-muted-foreground'
-                    }`}
-                  />
-                </a>
-              </div>
-            </article>
-          )
-        })}
-      </div>
-    </section>
-  )
+export function WorkSection({ data, isDefaultPortfolio }) {
+  const rail = useRef(null)
+  const [range, setRange] = useState([1, 1])
+  const projects = [...(data.projects.results || data.projects)]
+  if (isDefaultPortfolio) projects.push(builder)
+  useEffect(() => {
+    const el = rail.current
+    if (!el || projects.length < 2) return
+    const measure = () => {
+      const step = el.children[1].offsetLeft - el.children[0].offsetLeft
+      const first = 1 + Math.round(el.scrollLeft / step)
+      const last = first + Math.round(el.clientWidth / step) - 1
+      setRange(prev => prev[0] === first && prev[1] === last ? prev : [first, last])
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    el.addEventListener('scroll', measure)
+    return () => {
+      observer.disconnect()
+      el.removeEventListener('scroll', measure)
+    }
+  }, [projects.length])
+  if (!projects.length) return null
+  const copy = data.sectionCopy.projects || {}
+  const standard = isDefaultPortfolio && copy.title === snapshot.sectionCopy.projects.title
+  function move(direction) {
+    const el = rail.current
+    const step = el.children[1].offsetLeft - el.children[0].offsetLeft
+    const end = el.scrollWidth - el.clientWidth
+    const target = el.scrollLeft + step * direction
+    el.scrollTo({ left: target < -1 ? end : el.scrollLeft >= end - 1 && direction > 0 ? 0 : target })
+  }
+  return <section id="projects" className="folio-width block-section">
+    <div className="mb-7 flex items-end justify-between gap-3">
+      <SectionHeader title={standard ? 'Selected projects' : copy.title || 'Projects'} eyebrow={!standard && copy.eyebrow} description={!standard && copy.description}/>
+      {projects.length > 1 && <div className={`flex items-center gap-2 ${projects.length <= 3 ? 'lg:hidden' : ''} ${projects.length === 2 ? 'md:hidden' : ''}`}>
+        <span aria-live="polite" className="mr-3 hidden font-mono text-xs text-muted-foreground sm:block">{range[0] === range[1] ? range[0] : `${range[0]}–${range[1]}`} / {projects.length}</span>
+        <button className="round-action" aria-label="Previous project" onClick={() => move(-1)}><ArrowLeft size={18}/></button>
+        <button className="round-action" aria-label="Next project" onClick={() => move(1)}><ArrowRight size={18}/></button>
+      </div>}
+    </div>
+    <div className="project-rail" ref={rail}>
+      {projects.map((project,i) => <Project key={i} project={project} index={i} isDefaultPortfolio={isDefaultPortfolio}/>)}
+    </div>
+  </section>
 }

@@ -83,7 +83,7 @@ export function DashboardOverview({ profile }) {
 
 export function EditPortfolioRoute() {
   const { index } = useParams()
-  return <PortfolioEditor portfolioIndex={Number(index || 1)} />
+  return <PortfolioEditor key={index} portfolioIndex={Number(index || 1)} />
 }
 
 export { PortfolioManager, SubmissionInbox, LucideIconBrowser, Jobby }
@@ -106,7 +106,7 @@ export default function DashboardLayout() {
       })
       .catch((error) => {
         console.error("Dashboard Load Error:", error)
-        if (error.response?.status === 401) {
+        if (error.status === 401 || error.response?.status === 401) {
           localStorage.removeItem("access_token")
           localStorage.removeItem("refresh_token")
           localStorage.removeItem("user_info")
@@ -120,7 +120,14 @@ export default function DashboardLayout() {
     return () => { isMounted = false }
   }, [navigate])
 
-  if (loading || !profile) {
+  if (!loading && !profile) return (
+    <div className="grid min-h-screen place-content-center gap-5 text-center">
+      <h1 className="text-xl font-semibold">Couldn’t load your dashboard</h1>
+      <button onClick={() => window.location.reload()} className="rounded-lg bg-primary p-3 text-primary-foreground">Try again</button>
+    </div>
+  )
+
+  if (loading) {
     return (
       <div className="cinematic-ambient flex h-screen w-full items-center justify-center bg-background px-4">
         <div className="flex flex-col items-center gap-6 text-center">
@@ -128,7 +135,7 @@ export default function DashboardLayout() {
              <div className="absolute h-24 w-24 rounded-full bg-primary/20 blur-[40px]" />
              <Loader2 className="relative size-10 animate-spin text-primary" />
           </div>
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">
             Initializing Dashboard
           </p>
         </div>
@@ -145,7 +152,7 @@ export default function DashboardLayout() {
     >
       <div className="cinematic-ambient flex min-h-screen w-full text-foreground overflow-hidden">
         
-        <SideProfile profileData={profile} />
+        <SideProfile profileData={profile} onSaved={setProfile} />
 
         <SidebarInset className="min-w-0 bg-transparent flex flex-col w-full z-10">
           <header className="sticky top-0 z-30 border-b border-border/30 bg-background/60 backdrop-blur-xl">

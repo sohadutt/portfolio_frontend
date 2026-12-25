@@ -6,7 +6,13 @@ import { SpeedInsights } from "@vercel/speed-insights/react"
 import { Analytics } from "@vercel/analytics/react"
 import { store } from './store/store'
 import App from './App.jsx'
+import '@fontsource/geist-sans/latin-400.css'
+import '@fontsource/geist-sans/latin-500.css'
+import '@fontsource/geist-sans/latin-600.css'
+import '@fontsource/geist-sans/latin-700.css'
+import '@fontsource/geist-mono/latin-400.css'
 import './style/index.css'
+import './style/portfolio.css'
 
 function renderGlobalFallback({ error }) {
   return (
