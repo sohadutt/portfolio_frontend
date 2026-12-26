@@ -28,6 +28,8 @@ import {
 import { initialFormState, templates } from "@/helper/dummy-portfolio" 
 import { LucideIconPicker } from "@/components/dashboard/LucideIconPicker"
 import { DashboardLoading, PageHeading } from "./PageHeading"
+import { PortfolioPage } from "@/components/portfolio/PortfolioPage"
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -36,9 +38,8 @@ import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 
-// --- Shared Form Field Classes for Cinematic Theme ---
-const inputClass = "h-11 sm:h-12 rounded-xl border-border/40 bg-card/20 px-4 text-sm sm:text-base font-light backdrop-blur-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:border-primary focus-visible:bg-card/40 focus-visible:ring-1 focus-visible:ring-primary/40 shadow-none"
-const textareaClass = "rounded-2xl border-border/40 bg-card/20 px-4 py-3 text-sm sm:text-base font-light backdrop-blur-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:border-primary focus-visible:bg-card/40 focus-visible:ring-1 focus-visible:ring-primary/40 shadow-none"
+const inputClass = "h-11 px-4 text-base shadow-none"
+const textareaClass = "px-4 py-3 text-base shadow-none"
 
 function joinList(list) {
   if (typeof list === "string") return list;
@@ -49,6 +50,59 @@ function parseList(value) {
   if (Array.isArray(value)) return value;
   if (typeof value !== "string") return [];
   return value.split(",").map((item) => item.trim()).filter(Boolean);
+}
+
+function portfolioPayload(formData) {
+  return {
+    is_enabled: formData.isEnabled,
+    new_order_index: formData.orderIndex,
+    personalInfo: formData.personalInfo,
+    heroContent: formData.heroContent,
+    heroActions: formData.heroActions,
+    heroFocus: formData.heroFocus,
+    heroBadges: formData.heroBadges,
+    heroHighlights: formData.heroHighlights,
+    aboutContent: formData.aboutContent,
+    sectionCopy: formData.sectionCopy,
+    pageCopy: formData.pageCopy,
+    navigationLinks: formData.navigationLinks,
+    heroMetrics: formData.heroMetrics,
+    skillGroups: formData.skillGroups.map(group => ({
+      ...group,
+      items: parseList(group.items)
+    })),
+    projects: formData.projects.map(p => ({
+      ...p,
+      stack: parseList(p.stack),
+      cta_label: p.ctaLabel,
+      icon_name: p.icon
+    })),
+    showcaseCategories: formData.showcaseCategories.map(cat => ({
+      ...cat,
+      items: parseList(cat.items)
+    })),
+    featuredModules: formData.featuredModules,
+    contactMethods: formData.contactMethods,
+    footerLinks: formData.footerLinks,
+    statusPills: formData.statusPills,
+    experience: formData.experience.map(exp => {
+      const matchingItems = formData.showcaseCategories
+        .filter(cat => cat.relation === exp.relation)
+        .flatMap(cat => Array.isArray(cat.items) ? cat.items : parseList(cat.items));
+      const autoComponents = Array.from(new Set(matchingItems)).slice(0, 4);
+
+      return {
+        ...exp,
+        highlights: parseList(exp.highlights),
+        relatedComponents: autoComponents,
+        related_components: autoComponents
+      }
+    }),
+  }
+}
+
+function DraftPreview({ formData }) {
+  return <PortfolioPage preview data={{ ...formData, ...portfolioPayload(formData) }}/>
 }
 
 function ensureArray(value) {
@@ -62,7 +116,7 @@ const extractList = (field) => {
   return [];
 }
 
-function EditorSection({ title, description, action, preview, children }) {
+function EditorSection({ title, description, action, children }) {
   return (
     <div className="cinematic-panel-strong mb-6 last:mb-0">
       
@@ -77,17 +131,6 @@ function EditorSection({ title, description, action, preview, children }) {
       </div>
       
       <div className="p-6">
-        {preview && (
-          <div className="mb-6 overflow-hidden rounded-xl border bg-background">
-            <div className="flex items-center gap-2 border-b px-4 py-3">
-              <Eye className="size-4 text-primary" />
-              <p className="text-sm font-medium">Preview</p>
-            </div>
-            <div className="p-6 sm:p-8">
-              {preview}
-            </div>
-          </div>
-        )}
         {children}
       </div>
     </div>
@@ -121,7 +164,7 @@ function IconField({ label, value, onChange }) {
     <Field className="w-full">
       <FieldLabel className="text-sm font-medium tracking-wide">{label}</FieldLabel>
       <div className="space-y-3 w-full">
-        <div className="flex items-center gap-3 rounded-xl border border-border/40 bg-card/30 px-4 py-3 text-sm backdrop-blur-sm w-full overflow-hidden shadow-inner">
+        <div className="flex items-center gap-3 rounded-xl border border-border/40 bg-card/30 px-4 py-3 text-sm backdrop-blur-sm w-full overflow-hidden">
           {createElement(resolveIcon(value), { className: "size-5 shrink-0 text-primary" })}
           <span className="text-muted-foreground font-light truncate">{value || "No icon selected"}</span>
         </div>
@@ -160,6 +203,8 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
       if (apiData) {
         setFormData((current) => ({
           ...current,
+          profilePicture: apiData.profilePicture,
+          resumeUrl: apiData.resumeUrl,
           isEnabled: apiData.isEnabled ?? apiData.is_enabled ?? current.isEnabled,
           orderIndex: apiData.orderIndex ?? apiData.order_index ?? apiData.new_order_index ?? current.orderIndex,
           
@@ -180,6 +225,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
             }))
           },
           sectionCopy: {
+            ...apiData.sectionCopy,
             projects: { ...current.sectionCopy.projects, ...((apiData.sectionCopy || apiData.section_copy)?.projects || {}) },
             experience: { ...current.sectionCopy.experience, ...((apiData.sectionCopy || apiData.section_copy)?.experience || {}) },
             components: { ...current.sectionCopy.components, ...((apiData.sectionCopy || apiData.section_copy)?.components || {}) },
@@ -315,53 +361,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
     }
     setSaving(true)
     try {
-      const payload = {
-        is_enabled: formData.isEnabled,
-        new_order_index: formData.orderIndex,
-        personalInfo: formData.personalInfo,
-        heroContent: formData.heroContent,
-        heroActions: formData.heroActions,
-        heroFocus: formData.heroFocus,
-        heroBadges: formData.heroBadges,
-        heroHighlights: formData.heroHighlights,
-        aboutContent: formData.aboutContent,
-        sectionCopy: formData.sectionCopy,
-        pageCopy: formData.pageCopy,
-        navigationLinks: formData.navigationLinks,
-        heroMetrics: formData.heroMetrics,
-        skillGroups: formData.skillGroups.map(group => ({
-          ...group,
-          items: parseList(group.items)
-        })),
-        projects: formData.projects.map(p => ({
-          ...p,
-          stack: parseList(p.stack),
-          cta_label: p.ctaLabel,
-          icon_name: p.icon
-        })),
-        showcaseCategories: formData.showcaseCategories.map(cat => ({
-          ...cat,
-          items: parseList(cat.items)
-        })),
-        featuredModules: formData.featuredModules,
-        contactMethods: formData.contactMethods,
-        footerLinks: formData.footerLinks,
-        statusPills: formData.statusPills,
-        experience: formData.experience.map(exp => {
-          const matchingItems = formData.showcaseCategories
-            .filter(cat => cat.relation === exp.relation)
-            .flatMap(cat => Array.isArray(cat.items) ? cat.items : parseList(cat.items));
-          const autoComponents = Array.from(new Set(matchingItems)).slice(0, 4);
-
-          return {
-            ...exp,
-            highlights: parseList(exp.highlights),
-            relatedComponents: autoComponents,
-            related_components: autoComponents 
-          }
-        }),
-      }
-
+      const payload = portfolioPayload(formData)
       const save = isNewPortfolio ? createNewPortfolio : updatePortfolio
       const saved = await save(payload, portfolioIndex)
       const savedIndex = Number(saved.orderIndex ?? portfolioIndex)
@@ -411,10 +411,19 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
     <div className="flex w-full min-w-0 flex-col gap-6 sm:gap-8 pb-24">
       <PageHeading title={isNewPortfolio ? "New portfolio" : "Edit portfolio"} description={`Portfolio #${portfolioIndex} · ${formData.isEnabled ? "Visible when sharing is on" : "Hidden"}`}>
         <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2 text-sm font-medium">
+          <label className="flex w-full items-center gap-2 text-sm font-medium sm:w-auto">
             <Switch checked={formData.isEnabled} onCheckedChange={isEnabled => setFormData(current => ({ ...current, isEnabled }))}/>
             Public access
           </label>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="h-10"><Eye/> Preview</Button>
+            </DialogTrigger>
+            <DialogContent className="draft-preview" showCloseButton={false} aria-describedby={undefined}>
+              <DialogTitle className="sr-only">Portfolio preview</DialogTitle>
+              <DraftPreview formData={formData}/>
+            </DialogContent>
+          </Dialog>
           <Button onClick={handleSubmit} disabled={saving}>
             {saving ? <Loader2 className="animate-spin"/> : <Save/>}
             {saving ? "Saving…" : "Save changes"}
@@ -423,7 +432,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
       </PageHeading>
 
       <Tabs defaultValue="identity" className="flex w-full flex-col gap-6">
-        <div className="sticky top-[114px] z-30 w-full">
+        <div className="sticky top-[114px] md:top-[122px] z-30 w-full">
           <div className="w-full overflow-x-auto border-b bg-background py-2">
             <TabsList
               variant="line"
@@ -453,20 +462,6 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
           <EditorSection 
             title="Personal information" 
             description="Your name, role, links, and resume."
-            preview={
-              <div className="flex flex-col items-center text-center space-y-3">
-                <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-foreground">{formData.personalInfo.name || "Your Name"}</h2>
-                <div className="space-y-1">
-                  <p className="text-lg sm:text-xl font-medium text-primary">{formData.personalInfo.title || "Professional Title"}</p>
-                  <p className="text-sm font-light text-muted-foreground max-w-lg mx-auto leading-relaxed">{formData.personalInfo.subtitle || "Your subtitle describing your main skills..."}</p>
-                </div>
-                <div className="flex flex-wrap justify-center items-center gap-3 text-xs font-medium uppercase tracking-widest text-muted-foreground pt-3">
-                  <span>{formData.personalInfo.location || "City, Country"}</span>
-                  <span className="h-1 w-1 rounded-full bg-border" />
-                  <span>{formData.personalInfo.email || "hello@example.com"}</span>
-                </div>
-              </div>
-            }
           >
             <FieldGroup className="flex flex-col sm:grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               <Field><FieldLabel className="text-sm font-medium tracking-wide">Full name</FieldLabel><Input className={inputClass} value={formData.personalInfo.name} onChange={(e) => handleNestedChange("personalInfo", "name", e.target.value)} placeholder="e.g. Jane Doe" /></Field>
@@ -513,19 +508,6 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
           <EditorSection 
             title="Hero content" 
             description="Top-of-page messaging and headline copy."
-            preview={
-              <div className="space-y-4 max-w-3xl">
-                <p className="text-sm font-medium text-primary">
-                  {formData.heroContent.eyebrow || "Eyebrow Text"}
-                </p>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-foreground leading-[1.05]">
-                  {formData.heroContent.title || "Your main hero headline goes here..."}
-                </h1>
-                <p className="text-base sm:text-xl font-light text-muted-foreground leading-relaxed">
-                  {formData.heroContent.description || "A descriptive paragraph explaining what you do and your core focus areas."}
-                </p>
-              </div>
-            }
           >
             <FieldGroup className="flex flex-col gap-5">
               <Field><FieldLabel className="text-sm font-medium tracking-wide">Name</FieldLabel><Input className={inputClass} value={formData.heroContent.eyebrow} onChange={(e) => handleNestedChange("heroContent", "eyebrow", e.target.value)} placeholder="e.g. Hello, I'm Jane" /></Field>
@@ -536,12 +518,12 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
 
           <EditorSection title="Hero actions" description="Call to action buttons rendered in the hero area.">
             <FieldGroup className="flex flex-col sm:grid gap-5 sm:grid-cols-2">
-              <div className="rounded-[1.5rem] border border-border/30 bg-card/20 p-5 space-y-4 shadow-inner">
+              <div className="rounded-xl border p-5 space-y-4">
                 <h4 className="text-sm font-medium tracking-wide text-primary">Primary Action</h4>
                 <Field><FieldLabel>Label</FieldLabel><Input className={inputClass} value={formData.heroActions?.primary?.label} onChange={(e) => handleActionChange("primary", "label", e.target.value)} placeholder="e.g. View projects" /></Field>
                 <Field><FieldLabel>Href</FieldLabel><Input className={inputClass} value={formData.heroActions?.primary?.href} onChange={(e) => handleActionChange("primary", "href", e.target.value)} placeholder="e.g. #projects" /></Field>
               </div>
-              <div className="rounded-[1.5rem] border border-border/30 bg-card/20 p-5 space-y-4 shadow-inner">
+              <div className="rounded-xl border p-5 space-y-4">
                 <h4 className="text-sm font-medium tracking-wide text-primary">Secondary Action</h4>
                 <Field><FieldLabel>Label</FieldLabel><Input className={inputClass} value={formData.heroActions?.secondary?.label} onChange={(e) => handleActionChange("secondary", "label", e.target.value)} placeholder="e.g. GitHub" /></Field>
                 <Field><FieldLabel>Href</FieldLabel><Input className={inputClass} value={formData.heroActions?.secondary?.href} onChange={(e) => handleActionChange("secondary", "href", e.target.value)} placeholder="e.g. https://github.com" /></Field>
@@ -606,7 +588,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
                 </div>
                 <div className="flex flex-col sm:grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
                   {formData.heroBadges.map((badge, index) => (
-                    <div key={`badge-${index}`} className="flex items-center gap-2 rounded-xl border border-border/40 bg-card/20 p-2 pl-4 w-full shadow-inner">
+                    <div key={`badge-${index}`} className="flex items-center gap-2 rounded-xl border border-border/40 bg-card/20 p-2 pl-4 w-full">
                       <Input value={badge.label} placeholder="Label" className="h-10 border-0 bg-transparent px-0 focus-visible:ring-0 text-sm font-light" onChange={(e) => handleArrayChange("heroBadges", index, "label", e.target.value)} />
                       <Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:bg-destructive/20 hover:text-destructive transition-colors" onClick={() => removeItem("heroBadges", index)}><Trash2 className="size-4" /></Button>
                     </div>
@@ -660,14 +642,6 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
           <EditorSection 
             title="About section" 
             description="Longer narrative content about you and your work."
-            preview={
-              <div className="space-y-4">
-                <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-foreground">{formData.aboutContent.title || "Section Title"}</h2>
-                <p className="text-base sm:text-lg font-light text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                  {formData.aboutContent.description || "Write a detailed narrative about your background, experience, and what you do."}
-                </p>
-              </div>
-            }
           >
             <FieldGroup className="flex flex-col gap-5">
               <Field><FieldLabel className="text-sm font-medium tracking-wide">Section title</FieldLabel><Input className={inputClass} value={formData.aboutContent.title} onChange={(e) => handleNestedChange("aboutContent", "title", e.target.value)} placeholder="e.g. About Me" /></Field>
@@ -678,13 +652,8 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
           <EditorSection title="Section copy" description="Overarching headers and descriptions for major page sections.">
             <div className="flex flex-col sm:grid gap-5 sm:grid-cols-2">
               {['projects', 'experience', 'components', 'contact'].map((sec) => (
-                <div key={sec} className="rounded-[2rem] border border-border/30 bg-card/10 p-6 sm:p-8 space-y-6 shadow-inner">
-                  <div className="border-b border-border/30 pb-5 space-y-2">
-                    <p className="text-xs font-bold uppercase tracking-widest text-primary/80">{formData.sectionCopy?.[sec]?.eyebrow || "Eyebrow"}</p>
-                    <h3 className="text-2xl font-medium tracking-tight text-foreground">{formData.sectionCopy?.[sec]?.title || "Section Title"}</h3>
-                    <p className="text-sm font-light text-muted-foreground">{formData.sectionCopy?.[sec]?.description || "Section description preview..."}</p>
-                  </div>
-                  
+                <div key={sec} className="rounded-xl border p-5 space-y-6">
+                  <h3 className="overline border-b pb-4 text-primary">{sec}</h3>
                   <div className="flex flex-col gap-4">
                     <Field><FieldLabel>Eyebrow</FieldLabel><Input className={inputClass} value={formData.sectionCopy?.[sec]?.eyebrow} onChange={(e) => handleSectionCopyChange(sec, "eyebrow", e.target.value)} placeholder="e.g. Selected Work" /></Field>
                     <Field><FieldLabel>Title</FieldLabel><Input className={inputClass} value={formData.sectionCopy?.[sec]?.title} onChange={(e) => handleSectionCopyChange(sec, "title", e.target.value)} placeholder="e.g. My Projects" /></Field>
@@ -880,7 +849,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
         <TabsContent value="settings" className="mt-2 outline-none">
           <EditorSection title="Portfolio settings" description="Index and visibility controls for multi-portfolio management.">
             <div className="flex flex-col xl:grid xl:grid-cols-[minmax(0,1.4fr)_320px] gap-5 sm:gap-6">
-              <div className="rounded-[2rem] border border-border/30 bg-card/20 p-6 sm:p-8 w-full shadow-inner">
+              <div className="rounded-[2rem] border border-border/30 bg-card/20 p-6 sm:p-8 w-full">
                 <div className="flex items-start sm:items-center gap-4">
                   <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary mt-1 sm:mt-0 border border-primary/20">
                     <Sparkles className="size-5" />
@@ -900,7 +869,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
                 </div>
               </div>
 
-              <div className="rounded-[2rem] border border-border/30 bg-card/20 p-6 sm:p-8 w-full md:min-w-[240px] shadow-inner">
+              <div className="rounded-[2rem] border border-border/30 bg-card/20 p-6 sm:p-8 w-full md:min-w-[240px]">
                 <Field className="w-full">
                   <FieldLabel className="text-sm font-medium tracking-wide">Display index</FieldLabel>
                   <Input

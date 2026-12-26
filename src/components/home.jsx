@@ -23,10 +23,10 @@ export default function HomePage() {
     <BuilderHeader>
       <Link className="ink-button" to={signedIn ? "/dashboard" : "/login"}>{signedIn ? "Dashboard" : "Log in"}</Link>
     </BuilderHeader>
-    <main className="mx-auto w-[90%] max-w-6xl flex-1">
+    <main className="folio-width flex-1">
       <div className="grid items-center gap-10 py-14 md:grid-cols-2 lg:gap-20 lg:py-24">
         <section>
-          <h1 className="text-5xl font-semibold leading-[1.06] tracking-[-.05em] sm:text-6xl">Build your portfolio.</h1>
+          <h1 className="builder-title">Build your portfolio</h1>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-muted-foreground">
             Add your projects, experience, and contact details. Share a link when you’re ready.
           </p>
@@ -38,8 +38,9 @@ export default function HomePage() {
           </div>
         </section>
         <section className="overflow-hidden rounded-2xl border bg-card">
-          <Link to="/preview/1" className="block focus-visible:outline-offset-[-3px]">
-            <img src="/assets/og-image.jpeg" alt="View Soham Dutta’s portfolio" className="w-full"/>
+          <Link to="/preview/1" className="relative block bg-background focus-visible:outline-offset-[-3px]" aria-label="View example portfolio">
+            <img src="/assets/ridges.webp" alt="" className="theme-art aspect-[16/9] w-full object-cover"/>
+            <span className="round-action absolute top-4 right-4"><ArrowUpRight size={17}/></span>
           </Link>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3">
             <span className="text-sm font-medium capitalize">Theme: {selected.replace('theme-', '')}</span>
@@ -55,7 +56,7 @@ export default function HomePage() {
         </article>)}
       </section>
     </main>
-    <footer className="mx-auto flex w-[90%] max-w-6xl flex-wrap gap-5 border-t py-7 text-sm text-muted-foreground">
+    <footer className="folio-width flex flex-wrap gap-5 border-t py-7 text-sm text-muted-foreground">
       <span className="mr-auto">© {new Date().getFullYear()} Portfolio Builder</span>
       <Link to="/">Portfolio</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link>
       <a href="https://github.com/sohadutt">GitHub</a>

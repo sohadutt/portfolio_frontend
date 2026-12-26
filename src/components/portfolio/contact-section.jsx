@@ -26,7 +26,7 @@ import {
 import { Loader2 } from 'lucide-react'
 import { sectionCopy } from './sections'
 
-export function ContactSection({ data, isDefaultPortfolio }) {
+export function ContactSection({ data, isDefaultPortfolio, preview }) {
   const { token, index = 1 } = useParams()
 
   
@@ -66,6 +66,7 @@ export function ContactSection({ data, isDefaultPortfolio }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (preview) return
     setLoading(true)
     setErrors({})
 
@@ -207,7 +208,7 @@ export function ContactSection({ data, isDefaultPortfolio }) {
           <Button
             type="submit"
             size="lg"
-            disabled={loading}
+            disabled={loading || preview}
             className="mt-10 h-14 w-full rounded-full px-8 text-base font-semibold shadow-lg transition-all duration-500 hover:scale-[1.02] hover:shadow-xl sm:w-auto"
           >
             {loading ? (
@@ -216,7 +217,7 @@ export function ContactSection({ data, isDefaultPortfolio }) {
                 Sending...
               </>
             ) : (
-              "Send Message"
+              preview ? "Sending disabled in preview" : "Send Message"
             )}
           </Button>
         </form>

@@ -20,7 +20,7 @@ export function HeroSection({ data, isDefaultPortfolio }) {
           {info.location && <span className="flex items-center gap-1.5"><MapPin size={15}/>{info.location}</span>}
         </div>
         {!standard && hero.eyebrow && hero.eyebrow !== name && <p className="mt-4 text-primary">{hero.eyebrow}</p>}
-        <h1>{name}{isDefaultPortfolio && <span>.</span>}</h1>
+        <h1>{name}{!/[.!?]$/.test(name) && <span>.</span>}</h1>
         {role && role !== name && <p className="role">{role}</p>}
         {!standard && info.title && info.title !== role && <p className="mt-2 font-medium">{info.title}</p>}
         {(standard || hero.description) && <p className="summary">{standard ? 'I build web apps with Django and React and automate configuration work with Python.' : hero.description}</p>}
@@ -36,7 +36,7 @@ export function HeroSection({ data, isDefaultPortfolio }) {
           </div>}
         </div>
       </div>
-      {isDefaultPortfolio && <img className="landscape" src="/assets/ridges.webp" width="1440" height="1040" fetchPriority="high" alt="" />}
+      <img className="landscape" src="/assets/ridges.webp" width="1440" height="1040" fetchPriority="high" alt="" />
     </section>
   )
 }

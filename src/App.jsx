@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react"
+import { lazy, Suspense, useEffect } from "react"
 import {
   BrowserRouter,
   Navigate,
@@ -15,17 +15,10 @@ import { Loader2 } from "lucide-react"
 
 import { Toaster } from "@/components/ui/sonner"
 import { BuilderHeader } from "@/components/BuilderHeader"
-import { NavBar } from "@/components/portfolio/nav-bar"
-import { HeroSection } from "@/components/portfolio/hero-section"
-import { AboutSection } from "@/components/portfolio/about-section"
-import { WorkSection } from "@/components/portfolio/work-section"
-import { ExperienceSection } from "@/components/portfolio/experience-section"
-import { ComponentShowcase } from "@/components/portfolio/component-showcase"
-import { ContactSection } from "@/components/portfolio/contact-section"
-import { Footer } from "@/components/portfolio/footer" 
+import { PortfolioPage } from "@/components/portfolio/PortfolioPage"
 import { THEME_MAP } from "@/helper/functions"
-import { ThemeContext, useTheme, useThemeState } from "@/hooks/use-theme"
-import { usePalette } from "@/hooks/use-palette"
+import { ThemeContext, useThemeState } from "@/hooks/use-theme"
+import { savedPalette, usePalette } from "@/hooks/use-palette"
 import { getPublicPortfolioKey, loadPublicPortfolio, selectPublicPortfolio } from "@/store/portfolioSlice"
 import { GoogleOAuthProvider } from '@react-oauth/google'
 
@@ -65,8 +58,8 @@ const ProtectedRoute = ({ children }) => {
 
 function GlobalFooter() {
   return (
-    <footer className="border-t border-border/20 py-8 bg-background/50 backdrop-blur-md text-foreground z-50">
-      <div className="container mx-auto flex flex-col items-center justify-between gap-6 px-4 sm:px-6 lg:px-8 md:h-16 md:flex-row md:gap-4 md:py-0">
+    <footer className="border-t py-7 bg-background text-foreground">
+      <div className="folio-width flex flex-col items-center justify-between gap-6 md:flex-row md:gap-4 md:py-0">
         <p className="text-center text-sm font-light tracking-wide text-muted-foreground md:text-left">
           © {new Date().getFullYear()} Portfolio Builder. All rights reserved.
         </p>
@@ -100,10 +93,10 @@ function BaseLayout() {
 }
 
 function PortfolioShell({ data, isDefaultPortfolio = false }) {
-  const { theme, toggleTheme } = useTheme()
-  const [activeHover, setActiveHover] = useState(null)
   const owner = data.personalInfo?.name
-  usePalette(isDefaultPortfolio ? THEME_MAP[4] : THEME_MAP[data.themeMode] || THEME_MAP[0])
+  const { pathname } = useLocation()
+  const example = pathname.startsWith("/preview/")
+  usePalette(example ? savedPalette() : THEME_MAP[data.themeMode] ?? THEME_MAP[0])
   useEffect(() => {
     document.title = owner ? `${owner} — Portfolio` : 'Portfolio'
   }, [owner])
@@ -113,22 +106,7 @@ function PortfolioShell({ data, isDefaultPortfolio = false }) {
     target?.scrollIntoView({ behavior: 'instant' })
   }, [])
 
-  const props = { data, isDefaultPortfolio }
-  const relations = { activeHover, onRelationChange: setActiveHover }
-  return (
-    <div className={`folio ${isDefaultPortfolio ? 'personal' : ''}`} id="top">
-      <NavBar {...props} theme={theme} onToggleTheme={toggleTheme} />
-      <main>
-        <HeroSection {...props} />
-        <WorkSection {...props} />
-        <AboutSection {...props} />
-        <ExperienceSection {...props} {...relations} />
-        <ComponentShowcase {...props} {...relations} />
-        <ContactSection {...props} />
-      </main>
-      <Footer data={data} />
-    </div>
-  )
+  return <PortfolioPage data={data} isDefaultPortfolio={isDefaultPortfolio} />
 }
 
 function PublicPortfolioView({ token, index = 1 }) {

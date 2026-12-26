@@ -103,9 +103,9 @@ export default function SubmissionInbox() {
       {/* Submissions List */}
       <div className="grid gap-6">
         {submissions.length === 0 ? (
-          <div className="cinematic-panel flex flex-col items-center justify-center rounded-[2.5rem] border-2 border-dashed border-border/40 bg-card/10 p-16 text-center shadow-inner">
-            <div className="mb-6 flex size-16 items-center justify-center rounded-2xl border border-border/30 bg-card/30 shadow-sm">
-              <MailOpen className="size-7 text-muted-foreground/70" />
+          <div className="cinematic-panel flex min-h-64 flex-col items-center justify-center p-8 text-center">
+            <div className="mb-5">
+              <MailOpen className="size-7 text-primary" />
             </div>
             <p className="text-xl font-medium tracking-tight text-foreground">No submissions yet</p>
             <p className="mt-2 max-w-sm text-sm font-light leading-relaxed text-muted-foreground">
@@ -120,7 +120,7 @@ export default function SubmissionInbox() {
                   {/* Title & Badges */}
                   <div className="flex flex-wrap items-center gap-3">
                     <h3 className="text-xl font-medium tracking-tight text-foreground">{submission.name}</h3>
-                    <Badge variant="secondary" className={`rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-widest border ${submission.is_dismissed ? 'border-border/40 bg-card/40 text-muted-foreground' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.15)]'}`}>
+                    <Badge variant="secondary" className={submission.is_dismissed ? 'text-muted-foreground' : 'bg-accent text-primary'}>
                       {submission.is_dismissed ? "Dismissed" : "Active"}
                     </Badge>
                     <Badge variant="outline" className="rounded-full border-border/40 bg-background/50 px-3 py-1 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
@@ -150,7 +150,7 @@ export default function SubmissionInbox() {
                   </div>
 
                   {/* Message Body */}
-                  <div className="rounded-2xl border border-border/30 bg-card/30 p-5 backdrop-blur-sm shadow-inner">
+                  <div className="rounded-xl border bg-background p-5">
                     <p className="text-sm font-light leading-relaxed text-foreground/90 whitespace-pre-wrap">
                       {submission.message}
                     </p>
@@ -158,7 +158,7 @@ export default function SubmissionInbox() {
                 </div>
 
                 {/* Actions Panel */}
-                <div className="grid gap-4 rounded-2xl border border-border/30 bg-muted/10 p-5 xl:sticky xl:top-28">
+                <div className="grid gap-4 rounded-xl border p-5 xl:sticky xl:top-36">
                   <div className="space-y-1.5">
                     <label className="text-xs font-medium uppercase tracking-widest text-muted-foreground pl-1">Priority Level</label>
                     <Select

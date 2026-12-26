@@ -53,241 +53,61 @@
 }
 
 @layer base {
-  /* =========================================
-     0. THEME: OCEAN (DEFAULT) - DeepMind Blue/Cyan
-     ========================================= */
-  :root, .theme-ocean {
-    --background: oklch(0.99 0.01 250);
-    --foreground: oklch(0.15 0.02 250);
-    --card: oklch(0.99 0.01 250);
-    --card-foreground: oklch(0.15 0.02 250);
-    --popover: oklch(0.99 0.01 250);
-    --popover-foreground: oklch(0.15 0.02 250);
-    --primary: oklch(0.55 0.15 250);
-    --primary-foreground: oklch(0.98 0.01 250);
-    --secondary: oklch(0.95 0.02 250);
-    --secondary-foreground: oklch(0.2 0.02 250);
-    --muted: oklch(0.95 0.01 250);
-    --muted-foreground: oklch(0.45 0.02 250);
-    --accent: oklch(0.92 0.02 250);
-    --accent-foreground: oklch(0.2 0.02 250);
-    --destructive: oklch(0.57 0.24 27);
-    --border: oklch(0.9 0.01 250);
-    --input: oklch(0.9 0.01 250);
-    --ring: oklch(0.55 0.15 250);
+  /* Palette swatches and the document share the same accent definitions. */
+  :root, .theme-ocean { --primary: #1765ab; --art-hue: 193deg; }
+  .theme-forest { --primary: #24713d; --art-hue: 114deg; }
+  .theme-desert { --primary: #885811; --art-hue: 23deg; }
+  .theme-space { --primary: #7042bf; --art-hue: 246deg; }
+  .theme-sunset { --primary: #bf390c; --art-hue: 0deg; }
+  .dark { --primary: #79bdff; --primary-foreground: #161615; }
+  .dark.theme-forest { --primary: #78d89b; }
+  .dark.theme-desert { --primary: #efbe6b; }
+  .dark.theme-space { --primary: #bfabff; }
+  .dark.theme-sunset { --primary: #ff845b; }
+
+  :root {
+    --radius: .75rem;
+    --primary-foreground: #fff;
+    --foreground: #191918;
+    --background: color-mix(in srgb, var(--primary) 3%, #fdfcf9);
+    --card: #fff;
+    --muted-foreground: #61615d;
+    --destructive: #b42322;
     --chart-1: oklch(0.79 0.13 55);
     --chart-2: oklch(0.7 0.11 195);
     --chart-3: oklch(0.62 0.1 155);
     --chart-4: oklch(0.54 0.08 225);
     --chart-5: oklch(0.46 0.07 255);
-    --radius: 0.75rem;
-    --sidebar: oklch(0.98 0.01 250);
-    --sidebar-foreground: oklch(0.15 0.02 250);
-    --sidebar-primary: oklch(0.55 0.15 250);
-    --sidebar-primary-foreground: oklch(0.98 0.01 250);
-    --sidebar-accent: oklch(0.93 0.01 250);
-    --sidebar-accent-foreground: oklch(0.15 0.02 250);
-    --sidebar-border: oklch(0.9 0.01 250);
-    --sidebar-ring: oklch(0.55 0.15 250);
-  }
-  .dark, .dark.theme-ocean, .theme-ocean.dark {
-    /* Deep OLED Blacks */
-    --background: oklch(0.12 0.01 250);
-    --foreground: oklch(0.98 0.005 250);
-    --card: oklch(0.15 0.01 250);
-    --card-foreground: oklch(0.98 0.005 250);
-    --popover: oklch(0.15 0.01 250);
-    --popover-foreground: oklch(0.98 0.005 250);
-    --primary: oklch(0.75 0.15 250);
-    --primary-foreground: oklch(0.12 0.01 250);
-    --secondary: oklch(0.2 0.01 250);
-    --secondary-foreground: oklch(0.98 0.005 250);
-    --muted: oklch(0.18 0.01 250);
-    --muted-foreground: oklch(0.65 0.01 250);
-    --accent: oklch(0.2 0.01 250);
-    --accent-foreground: oklch(0.98 0.005 250);
-    --destructive: oklch(0.70 0.19 22);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 12%);
-    --ring: oklch(0.75 0.15 250);
-    --sidebar: oklch(0.12 0.01 250);
-    --sidebar-foreground: oklch(0.98 0.005 250);
-    --sidebar-primary: oklch(0.75 0.15 250);
-    --sidebar-primary-foreground: oklch(0.12 0.01 250);
-    --sidebar-accent: oklch(0.2 0.01 250);
-    --sidebar-accent-foreground: oklch(0.98 0.005 250);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.75 0.15 250);
-  }
-
-  /* =========================================
-     1. THEME: FOREST - Biosphere Greens
-     ========================================= */
-  .theme-forest {
-    --background: oklch(0.99 0.01 145);
-    --foreground: oklch(0.15 0.02 145);
-    --card: oklch(0.99 0.01 145);
-    --card-foreground: oklch(0.15 0.02 145);
-    --primary: oklch(0.55 0.14 145);
-    --primary-foreground: oklch(0.98 0.01 145);
-    --secondary: oklch(0.95 0.02 145);
-    --secondary-foreground: oklch(0.2 0.02 145);
-    --muted: oklch(0.95 0.01 145);
-    --muted-foreground: oklch(0.45 0.02 145);
-    --border: oklch(0.9 0.01 145);
-    --input: oklch(0.9 0.01 145);
-    --ring: oklch(0.55 0.14 145);
-  }
-  .dark.theme-forest, .theme-forest.dark {
-    --background: oklch(0.12 0.01 145);
-    --foreground: oklch(0.98 0.005 145);
-    --card: oklch(0.15 0.01 145);
-    --card-foreground: oklch(0.98 0.005 145);
-    --primary: oklch(0.75 0.14 145);
-    --primary-foreground: oklch(0.12 0.01 145);
-    --secondary: oklch(0.2 0.01 145);
-    --secondary-foreground: oklch(0.98 0.005 145);
-    --muted: oklch(0.18 0.01 145);
-    --muted-foreground: oklch(0.65 0.01 145);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 12%);
-    --ring: oklch(0.75 0.14 145);
-  }
-
-  /* =========================================
-     2. THEME: DESERT - Dune/Gold
-     ========================================= */
-  .theme-desert {
-    --background: oklch(0.99 0.01 75);
-    --foreground: oklch(0.15 0.02 75);
-    --card: oklch(0.99 0.01 75);
-    --card-foreground: oklch(0.15 0.02 75);
-    --primary: oklch(0.55 0.12 70);
-    --primary-foreground: oklch(0.98 0.01 70);
-    --secondary: oklch(0.95 0.02 75);
-    --secondary-foreground: oklch(0.2 0.02 75);
-    --muted: oklch(0.95 0.01 75);
-    --muted-foreground: oklch(0.45 0.02 75);
-    --border: oklch(0.9 0.01 75);
-    --input: oklch(0.9 0.01 75);
-    --ring: oklch(0.55 0.12 70);
-  }
-  .dark.theme-desert, .theme-desert.dark {
-    --background: oklch(0.12 0.01 75);
-    --foreground: oklch(0.98 0.005 75);
-    --card: oklch(0.15 0.01 75);
-    --card-foreground: oklch(0.98 0.005 75);
-    --primary: oklch(0.75 0.14 75);
-    --primary-foreground: oklch(0.12 0.01 75);
-    --secondary: oklch(0.2 0.01 75);
-    --secondary-foreground: oklch(0.98 0.005 75);
-    --muted: oklch(0.18 0.01 75);
-    --muted-foreground: oklch(0.65 0.01 75);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 12%);
-    --ring: oklch(0.75 0.14 75);
-  }
-
-  /* =========================================
-     3. THEME: SPACE - Deep Purple/Magenta
-     ========================================= */
-  .theme-space {
-    --background: oklch(0.99 0.01 290);
-    --foreground: oklch(0.15 0.02 290);
-    --card: oklch(0.99 0.01 290);
-    --card-foreground: oklch(0.15 0.02 290);
-    --primary: oklch(0.55 0.18 290);
-    --primary-foreground: oklch(0.98 0.01 290);
-    --secondary: oklch(0.95 0.02 290);
-    --secondary-foreground: oklch(0.2 0.02 290);
-    --muted: oklch(0.95 0.01 290);
-    --muted-foreground: oklch(0.45 0.02 290);
-    --border: oklch(0.9 0.01 290);
-    --input: oklch(0.9 0.01 290);
-    --ring: oklch(0.55 0.18 290);
-  }
-  .dark.theme-space, .theme-space.dark {
-    --background: oklch(0.12 0.01 290);
-    --foreground: oklch(0.98 0.005 290);
-    --card: oklch(0.15 0.01 290);
-    --card-foreground: oklch(0.98 0.005 290);
-    --primary: oklch(0.75 0.18 290);
-    --primary-foreground: oklch(0.12 0.01 290);
-    --secondary: oklch(0.2 0.01 290);
-    --secondary-foreground: oklch(0.98 0.005 290);
-    --muted: oklch(0.18 0.01 290);
-    --muted-foreground: oklch(0.65 0.01 290);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 12%);
-    --ring: oklch(0.75 0.18 290);
-  }
-
-  /* =========================================
-     4. THEME: SUNSET - Solar Oranges
-     ========================================= */
-  .theme-sunset {
-    --background: oklch(0.99 0.01 75);
-    --foreground: oklch(0.15 0.02 45);
-    --card: oklch(0.99 0.01 85);
-    --card-foreground: oklch(0.15 0.02 45);
-    --primary: oklch(0.62 0.19 37);
-    --primary-foreground: oklch(0.98 0.01 80);
-    --secondary: oklch(0.95 0.02 95);
-    --secondary-foreground: oklch(0.2 0.02 42);
-    --muted: oklch(0.95 0.01 78);
-    --muted-foreground: oklch(0.45 0.02 50);
-    --border: oklch(0.9 0.01 60);
-    --input: oklch(0.9 0.01 60);
-    --ring: oklch(0.69 0.05 36);
-  }
-  .dark.theme-sunset, .theme-sunset.dark {
-    --background: oklch(0.12 0.01 255);
-    --foreground: oklch(0.98 0.005 80);
-    --card: oklch(0.15 0.01 252);
-    --card-foreground: oklch(0.98 0.005 80);
-    --primary: oklch(0.72 0.17 42);
-    --primary-foreground: oklch(0.12 0.01 255);
-    --secondary: oklch(0.2 0.01 250);
-    --secondary-foreground: oklch(0.98 0.005 80);
-    --muted: oklch(0.18 0.01 250);
-    --muted-foreground: oklch(0.65 0.01 75);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 12%);
-    --ring: oklch(0.72 0.17 42);
-  }
-
-  /* Keep surfaces, menus and native controls on the active palette. */
-  html:root, html:root.dark {
-    --card: color-mix(in oklch, var(--background) 25%, white);
+    --mark: var(--primary);
+    --ring: var(--primary);
+    --muted: color-mix(in srgb, var(--foreground) 5%, var(--background));
+    --secondary: var(--muted);
+    --secondary-foreground: var(--foreground);
+    --border: color-mix(in srgb, var(--foreground) 15%, var(--background));
+    --input: color-mix(in srgb, var(--foreground) 22%, var(--background));
     --card-foreground: var(--foreground);
     --popover: var(--card);
     --popover-foreground: var(--foreground);
-    --accent: color-mix(in oklch, var(--primary) 10%, var(--card));
+    --accent: color-mix(in srgb, var(--primary) 11%, var(--card));
     --accent-foreground: var(--foreground);
     --sidebar: var(--card);
     --sidebar-foreground: var(--foreground);
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
     --sidebar-accent: var(--accent);
-    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-accent-foreground: var(--foreground);
     --sidebar-border: var(--border);
     --sidebar-ring: var(--primary);
-    --ring: var(--primary);
   }
-  html:root.dark {
-    --background: oklch(0.175 0.006 255);
-    --card: color-mix(in oklch, var(--background) 92%, var(--foreground));
-    --muted: color-mix(in oklch, var(--background) 86%, var(--foreground));
-    --muted-foreground: color-mix(in oklch, var(--foreground) 72%, var(--background));
-    --border: color-mix(in oklch, var(--foreground) 18%, var(--background));
+  :root.dark {
+    --primary-foreground: #161615;
+    --foreground: #faf9f5;
+    --background: color-mix(in srgb, var(--primary) 4%, #101010);
+    --card: color-mix(in srgb, var(--foreground) 5%, var(--background));
+    --muted-foreground: #bbb9b3;
+    --destructive: #ff8982;
   }
-  html:root:not(.dark) {
-    --background: color-mix(in oklch, var(--primary) 2.5%, #fbfaf8);
-    --border: color-mix(in oklch, var(--foreground) 14%, var(--background));
-  }
-  .theme-sunset:not(.dark) { --primary: #bf390c; }
-  .theme-forest:not(.dark) { --primary: #24713d; }
-  .theme-desert:not(.dark) { --primary: #885811; }
+  :root.theme-sunset { --mark: #ff5927; }
   * {
     @apply border-border outline-ring/50;
   }
@@ -427,16 +247,27 @@
   background: var(--primary);
   color: var(--primary-foreground);
 }
+[data-slot="button"][data-variant="outline"] {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--foreground);
+}
+[data-slot="button"][data-variant="outline"]:hover {
+  background: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--background);
+}
 :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):not([aria-invalid="true"]) {
   border-color: color-mix(in oklch, var(--foreground) 20%, var(--background));
   background: var(--background);
+  box-shadow: none;
 }
 [data-slot]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 html[data-changing-theme] *, html[data-changing-theme] *::before, html[data-changing-theme] *::after {
   transition-duration: 0s !important;
 }
 .dashboard :is(input, textarea, button, a) { scroll-margin-top: 180px; }
-.dashboard nav a[aria-current="page"] { background: var(--accent); }
+.dashboard nav a[aria-current="page"] { color: var(--primary); box-shadow: inset 0 -2px var(--primary); }
 [data-slot="sidebar-group"] { padding: 16px 0; }
 [data-slot="sidebar-group-label"] { color: var(--foreground); }
 [data-slot="button"]:not([data-size^="icon"]):is([data-size="default"], [data-size="lg"]) {

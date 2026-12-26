@@ -404,10 +404,8 @@ const Jobby = () => {
                 )}
                 
                 {!loading && filteredJobs.length === 0 && (
-                    <div className="cinematic-panel group relative flex h-64 flex-col items-center justify-center rounded-[2.5rem] border-2 border-dashed border-border/40 text-center transition-all duration-500 hover:border-primary/40 hover:bg-primary/5">
-                        <div className="mb-5 flex size-16 items-center justify-center rounded-2xl border border-border/40 bg-card/40 text-muted-foreground shadow-sm backdrop-blur-sm transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 group-hover:border-primary/30 group-hover:text-primary group-hover:shadow-[0_0_20px_rgba(var(--primary),0.2)]">
-                            <Filter className="size-7 transition-colors duration-500 group-hover:text-primary" />
-                        </div>
+                    <div className="cinematic-panel flex min-h-64 flex-col items-center justify-center p-8 text-center">
+                        <Filter className="mb-5 size-7 text-primary" />
                         <h3 className="text-xl font-medium tracking-tight text-foreground">No jobs found</h3>
                         <p className="mt-2 max-w-sm text-sm font-light leading-relaxed text-muted-foreground">
                             Change your filters or start a new search.

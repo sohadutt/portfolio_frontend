@@ -68,11 +68,11 @@ export default function LoginPage() {
           </button>
         )}
 
-        <div className="rounded-2xl border bg-card p-5 shadow-sm sm:p-8">
+        <div className="rounded-2xl border bg-card p-5 sm:p-8">
           <div className="relative z-10 space-y-7">
             {/* HEADER */}
             <div className="space-y-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              <h1 className="builder-title">
                 {view === "login" && "Log in"}
                 {view === "signup" && "Create account"}
                 {view === "verify" && "Verify your email"}

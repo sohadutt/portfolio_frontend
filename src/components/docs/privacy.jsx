@@ -7,7 +7,7 @@ export default function Privacy() {
     <div className="max-w-3xl mx-auto py-12 px-4 sm:px-6 lg:px-8 w-full">
       
 
-      <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl">
+      <h1 className="builder-title">
         Privacy Policy
       </h1>
       <p className="leading-7 [&:not(:first-child)]:mt-6 text-muted-foreground">

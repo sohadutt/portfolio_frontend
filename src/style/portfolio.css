@@ -2,29 +2,35 @@
   --header-height: 72px;
   padding-top: var(--header-height);
   min-height: 100svh;
-  --mark: var(--primary);
   background: var(--background);
   color: var(--foreground);
   overflow-wrap: anywhere;
   overflow-x: clip;
   isolation: isolate;
 }
-.folio.personal {
-  --background: #fbfaf7;
-  --foreground: #191918;
-  --muted-foreground: #61615d;
-  --border: #deded8;
-  --card: #fff;
+.draft-preview {
+  inset: 0;
+  translate: none;
+  display: block;
+  max-width: none;
+  padding: 0;
+  border-radius: 0;
+  background: var(--background);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 1rem;
+  animation: none;
 }
-.folio.personal { --mark: #ff5927; --primary: #bf390c; --ring: var(--mark); }
-.dark .folio.personal {
-  --background: #161615;
-  --foreground: #faf9f5;
-  --muted-foreground: #bbb9b3;
-  --border: #373735;
-  --card: #20201e;
+.draft-preview .folio { padding-top: 0; }
+.draft-preview .folio-header { position: sticky; top: 0; }
+.builder-title {
+  font-size: clamp(36px, 4.4vw, 62px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
 }
-.dark .folio.personal { --primary: #ff845b; }
+.builder-title::after { content: '.'; color: var(--mark); }
 .folio-width, .folio main > section:not(.intro), .folio footer {
   width: min(86%,1160px);
   margin-inline: auto;
@@ -63,16 +69,14 @@
 .round-action { width:40px; height:40px; border-radius:50%; flex: none; }
 .round-action:hover, .group:hover .round-action, .outline-action:hover { background:var(--foreground); color:var(--background); border-color:var(--foreground); }
 .folio section { scroll-margin-top: var(--header-height); }
-.folio:not(.personal) .intro { min-height:0; }
-.folio:not(.personal) .intro-copy { width:100%; max-width:780px; }
 .folio:not(.personal) .intro h1 { font-size:clamp(38px,6vw,76px); text-wrap:balance; }
-.folio:not(.personal) .summary { max-width:65ch; }
 .folio .ink-button { max-width:100%; }
 .folio .ink-button svg { flex:none; }
 .intro { position:relative; display:flex; align-items:center; min-height: clamp(490px,41vw,570px); padding-block:64px; }
 .intro-copy { width:51%; }
-.landscape { position:absolute; z-index:-1; width:58%; right:-6%; mix-blend-mode:multiply; }
-.dark .landscape { filter:invert(1) hue-rotate(180deg); mix-blend-mode:screen; }
+.landscape { position:absolute; z-index:-1; width:58%; right:-6%; }
+.landscape, .theme-art { filter:hue-rotate(var(--art-hue)); mix-blend-mode:multiply; }
+.dark :is(.landscape, .theme-art) { filter:invert(1) hue-rotate(calc(180deg + var(--art-hue))); mix-blend-mode:screen; }
 .availability { display:inline-flex; align-items:center; gap:10px; font-weight:500; color:var(--foreground); }
 .availability::before { content:''; width:8px; height:8px; margin-left:4px; border-radius:50%; background:#24a367; box-shadow:0 0 0 4px #29b37520; }
 .availability::after { content:''; height:14px; border-right:1px solid var(--border); margin-left:4px; }
@@ -88,7 +92,7 @@
 .folio main > #projects { padding-top:42px; }
 .section-heading h2 { font-size:clamp(30px,3vw,41px); font-weight:600; line-height:1.15; letter-spacing:-.052em; }
 .folio h3 { font-size:21px; line-height:1.3; font-weight:600; letter-spacing:-.03em; }
-.overline { font: 12px/1.45 'Geist Mono',monospace; text-transform:uppercase; letter-spacing:.08em; color:var(--muted-foreground); }
+.overline { font: 12px/1.45 'Geist Mono',monospace; text-decoration:none; text-transform:uppercase; letter-spacing:.08em; color:var(--muted-foreground); }
 .section-heading .overline { margin-bottom:12px; color:var(--primary); }
 .project-rail { display:grid; position:relative; grid-auto-flow:column; gap:24px; grid-auto-columns:calc((100% - 48px)/3); scroll-snap-type:x mandatory; overflow-x:auto; scrollbar-width:none; scroll-behavior:smooth; padding-block:5px; margin-block:-5px; }
 .project button:focus-visible { outline-offset:-2px; }
@@ -121,7 +125,6 @@
   .folio-header > div > a { gap:6px; font-size:15px; }
   .folio-header > div > a :is(svg,img) { width:26px; height:26px; }
   .intro { flex-direction:column; padding:46px 0 8px; }
-  .folio:not(.personal) .intro { padding-bottom:40px; }
   .intro-copy { width:100%; }
   .intro h1 { margin-top:20px; font-size:clamp(40px,13.4vw,74px); }
   .intro-actions { margin-top:24px; gap:10px; }

@@ -271,7 +271,7 @@ export function SideProfile({ profileData, onSaved, onPreview }) {
                 onPreview?.(next === THEME_MAP[profileData.theme_mode] ? null : next)
               }}/>
               {palette !== THEME_MAP[profileData.theme_mode ?? 0] &&
-                <p className="mt-2 text-xs text-muted-foreground">Preview only. Save to apply this theme.</p>}
+                <p className="mt-2 text-xs text-muted-foreground">Save your profile to apply this color to all your portfolios.</p>}
             </SidebarGroupContent>
           </SidebarGroup>
 
@@ -316,7 +316,7 @@ export function SideProfile({ profileData, onSaved, onPreview }) {
               disabled={loading}
             >
               {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-              {loading ? "Saving…" : "Save changes"}
+              {loading ? "Saving…" : "Save profile"}
             </Button>
           )}
           <Button 
