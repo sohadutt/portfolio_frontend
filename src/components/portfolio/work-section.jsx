@@ -49,7 +49,7 @@ function Project({ project, isDefaultPortfolio }) {
       </DialogContent>
     </Dialog>
     {description && <p className="line-clamp-3 text-sm">{description}</p>}
-    <div className="mt-3 flex flex-wrap gap-4 text-sm font-medium">
+    <div className="mt-auto flex flex-wrap gap-4 pt-2.5 text-sm font-medium">
       {href && <a className="inline-flex items-center gap-1 hover:text-primary" href={href}>{project.ctaLabel || project.cta_label || 'Open project'} <ArrowUpRight size={15}/></a>}
       {github && <a className="inline-flex items-center gap-1 hover:text-primary" href={github}>GitHub <ArrowUpRight size={15}/></a>}
     </div>
@@ -58,6 +58,7 @@ function Project({ project, isDefaultPortfolio }) {
 
 export function WorkSection({ data, isDefaultPortfolio }) {
   const rail = useRef(null)
+  const destination = useRef(null)
   const [range, setRange] = useState([1, 1])
   const projects = [...data.projects]
   if (isDefaultPortfolio) projects.push(builder)
@@ -66,15 +67,21 @@ export function WorkSection({ data, isDefaultPortfolio }) {
     if (!el || projects.length < 2) return
     const measure = () => {
       const step = el.children[1].offsetLeft - el.children[0].offsetLeft
-      const first = 1 + Math.round(el.scrollLeft / step)
-      const last = first + Math.round(el.clientWidth / step) - 1
+      if (!step) return
+      const visible = Math.max(1, Math.round(el.clientWidth / step))
+      const first = 1 + Math.max(0, Math.min(projects.length - visible, Math.round(el.scrollLeft / step)))
+      const last = Math.min(projects.length, first + visible - 1)
       setRange(prev => prev[0] === first && prev[1] === last ? prev : [first, last])
     }
-    const observer = new ResizeObserver(measure)
+    const reset = () => { destination.current = null }
+    const observer = new ResizeObserver(() => { reset(); measure() })
     observer.observe(el)
+    const interruptions = ['scrollend', 'pointerdown', 'wheel', 'keydown']
+    interruptions.forEach(type => el.addEventListener(type, reset, { passive: true }))
     el.addEventListener('scroll', measure)
     return () => {
       observer.disconnect()
+      interruptions.forEach(type => el.removeEventListener(type, reset))
       el.removeEventListener('scroll', measure)
     }
   }, [projects.length])
@@ -83,20 +90,24 @@ export function WorkSection({ data, isDefaultPortfolio }) {
   function move(direction) {
     const el = rail.current
     const step = el.children[1].offsetLeft - el.children[0].offsetLeft
-    const end = el.scrollWidth - el.clientWidth
-    const target = el.scrollLeft + step * direction
-    el.scrollTo({ left: target < -1 ? end : el.scrollLeft >= end - 1 && direction > 0 ? 0 : target })
+    if (!step) return
+    // Count rapid clicks from the intended card, even mid-animation.
+    const count = 1 + Math.round((el.scrollWidth - el.clientWidth) / step)
+    const current = destination.current ?? Math.round(el.scrollLeft / step)
+    const next = (current + direction + count) % count
+    destination.current = next
+    el.scrollTo({ left: el.children[next].offsetLeft })
   }
   return <section id="projects" className="folio-width block-section">
-    <div className="mb-7 flex items-end justify-between gap-3">
+    <div className="mb-7 flex items-center justify-between gap-3">
       <SectionHeader title={copy.title || 'Projects'} eyebrow={copy.eyebrow} description={copy.description}/>
       {projects.length > 1 && <div className={`flex items-center gap-2 ${projects.length <= 3 ? 'lg:hidden' : ''} ${projects.length === 2 ? 'md:hidden' : ''}`}>
-        <span aria-live="polite" className="mr-3 hidden font-mono text-xs text-muted-foreground sm:block">{range[0] === range[1] ? range[0] : `${range[0]}–${range[1]}`} / {projects.length}</span>
+        <span aria-live="polite" aria-atomic="true" className="mr-1 whitespace-nowrap font-mono text-xs text-muted-foreground max-[360px]:sr-only sm:mr-3">{range[0] === range[1] ? range[0] : `${range[0]}–${range[1]}`} / {projects.length}</span>
         <button className="round-action" aria-label="Previous project" onClick={() => move(-1)}><ArrowLeft size={18}/></button>
         <button className="round-action" aria-label="Next project" onClick={() => move(1)}><ArrowRight size={18}/></button>
       </div>}
     </div>
-    <div className="project-rail" ref={rail}>
+    <div className="project-rail" ref={rail} role="region" aria-label={copy.title || 'Projects'}>
       {projects.map((project,i) => <Project key={i} project={project} isDefaultPortfolio={isDefaultPortfolio}/>)}
     </div>
   </section>

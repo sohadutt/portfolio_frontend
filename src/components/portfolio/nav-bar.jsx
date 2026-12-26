@@ -5,6 +5,7 @@ import { ThemeToggle } from './theme-toggle'
 import { BrandMark } from '../BrandMark'
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetClose } from '@/components/ui/sheet'
 import { hasDestination } from './sections'
+import snapshot from '@/helper/default-portfolio.json'
 
 export function NavBar({ data, theme, onToggleTheme, isDefaultPortfolio, preview }) {
   const header = useRef(null)
@@ -14,27 +15,36 @@ export function NavBar({ data, theme, onToggleTheme, isDefaultPortfolio, preview
   const picture = data.profilePicture || info.profilePicture || info.profile_picture
   const [failedPicture, setFailedPicture] = useState(null)
   const links = data.navigationLinks.filter(link => link?.label && hasDestination(link.href, data, isDefaultPortfolio))
+  // Match the sample page's reading order while preserving custom menus.
+  if (isDefaultPortfolio && links.length === snapshot.navigationLinks.length &&
+    links.every((link, i) => link.href === snapshot.navigationLinks[i].href)) {
+    [links[0], links[1]] = [links[1], links[0]]
+  }
   const compact = links.length > 6 || links.reduce((n, link) => n + link.label.length, 0) > 52
   useEffect(() => {
-    const nodes = [...header.current.parentElement.querySelectorAll('main > section[id]')]
-    const scroller = header.current.closest('.draft-preview') || window
-    const scrollTop = () => scroller === window ? window.scrollY : scroller.scrollTop
-    let offsets = []
+    const bar = header.current
+    const nodes = [...bar.parentElement.querySelectorAll('main > section[id]')]
+    const previewPane = bar.closest('.draft-preview')
+    const scroller = previewPane || window
+    const viewport = previewPane || document.scrollingElement
     let previous
     function update() {
-      const index = offsets.findLastIndex(top => top <= scrollTop() + 110)
-      if (index === previous) return
-      previous = index
-      setActive(index < 0 ? '' : `#${nodes[index].id}`)
+      // A short final section may never reach the header.
+      const atEnd = viewport.scrollTop > 0 && viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 1
+      const edge = bar.getBoundingClientRect().bottom + Math.min(96, viewport.clientHeight * .12)
+      const current = atEnd ? nodes.at(-1) : nodes.findLast(node => node.getBoundingClientRect().top <= edge)
+      if (current === previous) return
+      previous = current
+      setActive(current ? `#${current.id}` : '')
     }
-    const observer = new ResizeObserver(() => {
-      offsets = nodes.map(node => node.getBoundingClientRect().top + scrollTop())
-      update()
-    })
+    const observer = new ResizeObserver(update)
     nodes.forEach(node => observer.observe(node))
+    observer.observe(bar)
+    window.addEventListener('resize', update)
     scroller.addEventListener('scroll', update, { passive: true })
     return () => {
       observer.disconnect()
+      window.removeEventListener('resize', update)
       scroller.removeEventListener('scroll', update)
     }
   }, [data])
@@ -63,10 +73,12 @@ export function NavBar({ data, theme, onToggleTheme, isDefaultPortfolio, preview
           <ThemeToggle theme={theme} onToggle={onToggleTheme}/>
           <div className="hidden sm:block">{action}</div>
           <Sheet>
-            <SheetTrigger aria-label="Open navigation" className={`p-2 ${compact ? '' : 'xl:hidden'}`}><Menu /></SheetTrigger>
-            <SheetContent className="gap-5 overflow-y-auto p-7">
+            <SheetTrigger aria-label="Open navigation" className={`p-2.5 rounded-full hover:bg-accent ${compact ? '' : 'xl:hidden'}`}><Menu /></SheetTrigger>
+            <SheetContent className="gap-5 overflow-y-auto overscroll-contain p-6" aria-describedby={undefined}>
               <SheetTitle>Menu</SheetTitle>
-              {items.map(item => <SheetClose key={item.key} asChild>{item}</SheetClose>)}
+              <nav aria-label="Portfolio" className="folio-menu grid gap-1">
+                {items.map(item => <SheetClose key={item.key} asChild>{item}</SheetClose>)}
+              </nav>
               {action}
               <a href="/home">Portfolio Builder</a>
             </SheetContent>

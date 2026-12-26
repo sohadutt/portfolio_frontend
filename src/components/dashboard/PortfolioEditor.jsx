@@ -1,10 +1,15 @@
-import { createElement, useCallback, useEffect, useState } from "react"
+import { createElement, useCallback, useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import {
+  ArrowUpRight,
+  BriefcaseBusiness,
+  ChevronDown,
   FileText,
+  FolderKanban,
   Globe,
   LayoutTemplate,
   Link2,
+  Mail,
   Loader2,
   Plus,
   Save,
@@ -12,8 +17,7 @@ import {
   Sparkles,
   Trash2,
   User,
-  Eye,
-  Upload
+  Eye
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -27,8 +31,10 @@ import {
 } from "@/helper/functions"
 import { initialFormState, templates } from "@/helper/dummy-portfolio" 
 import { LucideIconPicker } from "@/components/dashboard/LucideIconPicker"
-import { DashboardLoading, PageHeading } from "./PageHeading"
+import { DashboardLoading } from "./PageHeading"
+import "@/style/editor.css"
 import { PortfolioPage } from "@/components/portfolio/PortfolioPage"
+import { hasDestination } from "@/components/portfolio/sections"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -105,6 +111,66 @@ function DraftPreview({ formData }) {
   return <PortfolioPage preview data={{ ...formData, ...portfolioPayload(formData) }}/>
 }
 
+function PreviewDialog({ formData, section = "home", children }) {
+  function openSection(event) {
+    event.preventDefault()
+    const pane = event.target
+    pane.querySelector("header button")?.focus({ preventScroll: true })
+    pane.querySelector(`main > #${section}`)?.scrollIntoView({ behavior: "instant" })
+  }
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="draft-preview" showCloseButton={false} aria-describedby={undefined} onOpenAutoFocus={openSection}>
+        <DialogTitle className="sr-only">Portfolio preview</DialogTitle>
+        <DraftPreview formData={formData}/>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function SectionPreviews({ data }) {
+  const { personalInfo, heroContent, aboutContent, sectionCopy } = data
+  const project = data.projects[0]
+  const job = data.experience[0] || data.featuredModules[0]
+  const skills = data.showcaseCategories[0]
+  const tiles = [
+    ["home", "Hero", LayoutTemplate, personalInfo.name || heroContent.eyebrow || heroContent.title || "Portfolio", heroContent.title || personalInfo.title || heroContent.description],
+    ["projects", "Projects", FolderKanban, project?.title || sectionCopy.projects.title, project?.description || joinList(project?.stack)],
+    ["about", "About", User, aboutContent.title || "About", aboutContent.description || personalInfo.subtitle || data.skillGroups[0]?.title || data.heroFocus.title],
+    ["experience", "Experience", BriefcaseBusiness, job?.title || sectionCopy.experience.title, job?.company || job?.summary || job?.body],
+    ["components", "Skills", Sparkles, skills?.title || sectionCopy.components.title, joinList(skills?.items) || skills?.preview],
+    ["contact", "Contact", Mail, data.contactMethods[0]?.value || sectionCopy.contact.title || "Get in touch", sectionCopy.contact.description],
+  ]
+  return (
+    <details open className="editor-previews group/previews min-w-0">
+      <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+        <span className="size-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/10"/>
+        Live previews
+        <ChevronDown className="ml-auto size-4 -rotate-90 text-muted-foreground transition-transform group-open/previews:rotate-0"/>
+      </summary>
+      <div className="preview-list">
+        {tiles.filter(([id]) => hasDestination(`#${id}`, data)).map(([id, label, Icon, title, detail]) => (
+          <PreviewDialog key={id} formData={data} section={id}>
+            <button type="button" aria-label={`Preview ${label}`} title={[title, detail].filter(Boolean).join(" — ")}
+              className="preview-tile group" data-section={id}>
+              {id === "home" ? <img className="theme-art" alt="" src="/assets/ridges.webp"/> :
+                <span className="preview-icon"><Icon size={18}/></span>}
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{label}</span>
+                <span className="preview-title">{title || detail || "Open preview"}</span>
+                {id === "home" && <span className="block truncate text-xs text-muted-foreground">{personalInfo.title || detail}</span>}
+              </span>
+              <ArrowUpRight className="ml-auto size-4 shrink-0 text-muted-foreground group-hover:text-primary"/>
+            </button>
+          </PreviewDialog>
+        ))}
+      </div>
+    </details>
+  )
+}
+
 function ensureArray(value) {
   return Array.isArray(value) ? value : []
 }
@@ -120,9 +186,9 @@ function EditorSection({ title, description, action, children }) {
   return (
     <div className="cinematic-panel-strong mb-6 last:mb-0">
       
-      <div className="border-b p-6">
+      <div className="p-6 pb-0!">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-2">
+          <div className="space-y-1">
             <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
             {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
           </div>
@@ -139,7 +205,7 @@ function EditorSection({ title, description, action, children }) {
 
 function ItemFrame({ title, subtitle, iconName, onRemove, children }) {
   return (
-    <div className="mb-5 min-w-0 rounded-xl border p-4 last:mb-0 sm:p-5">
+    <div className="editor-item mb-5 min-w-0 rounded-xl border p-4 last:mb-0 sm:p-5">
       <div className="mb-5 flex items-start justify-between gap-4 border-b border-border/30 pb-4">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <div className="flex size-10 sm:size-12 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary transition-transform duration-500 group-hover:scale-110">
@@ -182,6 +248,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
   const [isNewPortfolio, setIsNewPortfolio] = useState(false)
   const [resumeFile, setResumeFile] = useState(null)
   const [formData, setFormData] = useState(() => initialFormState(portfolioIndex))
+  const tabs = useRef(null)
 
   const loadPortfolioData = useCallback(() => {
     return fetchDashboardPortfolios().then(async portfolioListResponse => {
@@ -408,35 +475,43 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
   if (loading) return <DashboardLoading label="Loading portfolio…"/>
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6 sm:gap-8 pb-24">
-      <PageHeading title={isNewPortfolio ? "New portfolio" : "Edit portfolio"} description={`Portfolio #${portfolioIndex} · ${formData.isEnabled ? "Visible when sharing is on" : "Hidden"}`}>
-        <div className="flex flex-wrap items-center gap-4">
-          <label className="flex w-full items-center gap-2 text-sm font-medium sm:w-auto">
-            <Switch checked={formData.isEnabled} onCheckedChange={isEnabled => setFormData(current => ({ ...current, isEnabled }))}/>
-            Public access
-          </label>
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline" className="h-10"><Eye/> Preview</Button>
-            </DialogTrigger>
-            <DialogContent className="draft-preview" showCloseButton={false} aria-describedby={undefined}>
-              <DialogTitle className="sr-only">Portfolio preview</DialogTitle>
-              <DraftPreview formData={formData}/>
-            </DialogContent>
-          </Dialog>
+    <div className="portfolio-editor -mt-3 pb-16">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="builder-title">{isNewPortfolio ? "New portfolio" : "Edit portfolio"}</h1>
+          <div className="mt-2 flex items-center gap-3 text-sm text-muted-foreground">
+            Portfolio #{portfolioIndex}
+            <label className="flex items-center gap-2 border-l pl-3">
+              <Switch aria-label="Public access" checked={formData.isEnabled} onCheckedChange={isEnabled => setFormData(current => ({ ...current, isEnabled }))}/>
+              {formData.isEnabled ? "Public when sharing is on" : "Hidden"}
+            </label>
+          </div>
+        </div>
+        <div className="editor-actions flex gap-2 max-sm:w-full">
+          <PreviewDialog formData={formData}>
+            <Button variant="outline" className="h-10"><Eye/> Preview</Button>
+          </PreviewDialog>
           <Button onClick={handleSubmit} disabled={saving}>
             {saving ? <Loader2 className="animate-spin"/> : <Save/>}
             {saving ? "Saving…" : "Save changes"}
           </Button>
         </div>
-      </PageHeading>
+      </div>
 
-      <Tabs defaultValue="identity" className="flex w-full flex-col gap-6">
-        <div className="sticky top-[114px] md:top-[122px] z-30 w-full">
-          <div className="w-full overflow-x-auto border-b bg-background py-2">
+      <div className="editor-workspace">
+      <SectionPreviews data={formData}/>
+
+      <Tabs ref={tabs} defaultValue="identity" className="editor-form flex min-w-0 flex-col gap-0"
+        onValueChange={() => {
+          const form = tabs.current
+          if (form.getBoundingClientRect().top < parseFloat(getComputedStyle(form).scrollMarginTop)) {
+            form.scrollIntoView({ behavior: "instant" })
+          }
+        }}>
+        <div className="editor-tabs sticky z-30 bg-background py-2">
             <TabsList
-              variant="line"
-              className="flex w-full gap-0 border-0 bg-transparent p-0 shadow-none"
+              aria-label="Portfolio fields"
+              className="flex w-full gap-0 rounded-xl p-1"
             >
               {[
                 { value: "identity", icon: User, label: "Identity" },
@@ -450,20 +525,18 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
                   value={tab.value} 
                   className="flex-1 rounded-lg px-0 py-2 text-[11px] min-[375px]:text-xs sm:text-sm font-medium text-muted-foreground transition-colors data-[state=active]:bg-primary/10 data-[state=active]:text-primary hover:text-foreground"
                 >
-                  <tab.icon className="hidden size-4 lg:block" /> {tab.label}
+                  <tab.icon className="size-4" /> {tab.label}
                 </TabsTrigger>
               ))}
             </TabsList>
-          </div>
         </div>
 
-        {/* Tab Contents - Using absolute transparent containers so EditorSection styling pops */}
         <TabsContent value="identity" className="mt-2 outline-none">
           <EditorSection 
             title="Personal information" 
             description="Your name, role, links, and resume."
           >
-            <FieldGroup className="flex flex-col sm:grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <FieldGroup className="flex flex-col sm:grid gap-5 sm:grid-cols-2">
               <Field><FieldLabel className="text-sm font-medium tracking-wide">Full name</FieldLabel><Input className={inputClass} value={formData.personalInfo.name} onChange={(e) => handleNestedChange("personalInfo", "name", e.target.value)} placeholder="e.g. Jane Doe" /></Field>
               <Field><FieldLabel className="text-sm font-medium tracking-wide">Short name</FieldLabel><Input className={inputClass} value={formData.personalInfo.shortName} onChange={(e) => handleNestedChange("personalInfo", "shortName", e.target.value)} placeholder="e.g. jdoe" /></Field>
               <Field><FieldLabel className="text-sm font-medium tracking-wide">Professional title</FieldLabel><Input className={inputClass} value={formData.personalInfo.title} onChange={(e) => handleNestedChange("personalInfo", "title", e.target.value)} placeholder="e.g. Full-stack Developer" /></Field>
@@ -473,7 +546,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
               <Field><FieldLabel className="text-sm font-medium tracking-wide">GitHub/Portfolio URL</FieldLabel><Input className={inputClass} value={formData.personalInfo.github} onChange={(e) => handleNestedChange("personalInfo", "github", e.target.value)} placeholder="e.g. https://github.com/username" /></Field>
               <Field><FieldLabel className="text-sm font-medium tracking-wide">LinkedIn URL</FieldLabel><Input className={inputClass} value={formData.personalInfo.linkedin} onChange={(e) => handleNestedChange("personalInfo", "linkedin", e.target.value)} placeholder="e.g. https://linkedin.com/in/username" /></Field>
               
-              <Field className="sm:col-span-2 xl:col-span-3">
+              <Field className="sm:col-span-2">
                 <FieldLabel className="text-sm font-medium tracking-wide">Resume Upload (PDF)</FieldLabel>
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full">
                   <Input 
@@ -848,7 +921,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
 
         <TabsContent value="settings" className="mt-2 outline-none">
           <EditorSection title="Portfolio settings" description="Index and visibility controls for multi-portfolio management.">
-            <div className="flex flex-col xl:grid xl:grid-cols-[minmax(0,1.4fr)_320px] gap-5 sm:gap-6">
+            <div className="flex flex-col gap-5">
               <div className="rounded-[2rem] border border-border/30 bg-card/20 p-6 sm:p-8 w-full">
                 <div className="flex items-start sm:items-center gap-4">
                   <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary mt-1 sm:mt-0 border border-primary/20">
@@ -889,6 +962,7 @@ export default function PortfolioEditor({ portfolioIndex = 1 }) {
           </EditorSection>
         </TabsContent>
       </Tabs>
+      </div>
     </div>
   )
 }
